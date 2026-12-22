@@ -130,3 +130,5 @@ export const addMember = (id, username) => send("POST", `/api/admin/groups/${enc
 export const removeMember = (id, username) => send("DELETE", `/api/admin/groups/${enc(id)}/members/${enc(username)}`);
 /** { url, expiresAt } for a one-time invite to this group. */
 export const createGroupInvite = (id) => send("POST", `/api/admin/groups/${enc(id)}/invites`);
+/** Alert marked TEST to everyone (groupId null) or one group's members. { recipients } */
+export const sendTestSos = (groupId) => send("POST", "/api/admin/test-sos", { groupId });

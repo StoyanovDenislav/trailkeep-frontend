@@ -16,7 +16,8 @@ export default defineConfig({
   // `npm run dev`: talk to the local Trailkeep server (server/: go run . serve)
   server: {
     // server/dev.sh runs plain HTTP by default; with ./dev.sh --https use target "https://localhost:8080", secure: false
-    proxy: { "/api": "http://localhost:8080" },
+    // changeOrigin false: keep the browser's Host, so the server's same-origin check sees localhost:5173 on both sides
+    proxy: { "/api": { target: "http://localhost:8080", changeOrigin: false } },
   },
   test: {
     environment: "jsdom",

@@ -171,6 +171,33 @@
       </form>
     </section>
 
+    <!-- Test SOS -->
+    <section class="section" aria-labelledby="testsos-title">
+      <h2 id="testsos-title" class="title">{{ t("admin.testSos.title") }}</h2>
+      <p class="hint">{{ t("admin.testSos.hint") }}</p>
+      <div class="inline">
+        <label for="testsos-to">{{ t("admin.testSos.to") }}</label>
+        <select id="testsos-to" v-model="testTo" @change="close">
+          <option :value="null">{{ t("admin.testSos.everyone") }}</option>
+          <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
+        </select>
+        <div v-if="open === 'testsos'" class="inline" role="group">
+          <p class="confirm">
+            {{ testTo == null ? t("admin.testSos.confirmAll") : t("admin.testSos.confirmGroup", { group: groups.find((g) => g.id === testTo)?.name }) }}
+          </p>
+          <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
+          <div class="actions">
+            <button type="button" class="primary" :disabled="busy" @click="sendTest">{{ t("admin.testSos.send") }}</button>
+            <button v-focus type="button" class="secondary" @click="close">{{ t("common.cancel") }}</button>
+          </div>
+        </div>
+        <div v-else class="actions">
+          <button type="button" class="secondary" @click="show('testsos')">{{ t("admin.testSos.send") }}</button>
+          <p v-if="testSent != null" class="done" role="status">{{ t("admin.testSos.sent", { count: testSent }) }}</p>
+        </div>
+      </div>
+    </section>
+
     <InviteDialog
       v-if="inviteTo != null"
       :group-id="inviteTo"
@@ -195,6 +222,7 @@ import {
   getUsers,
   removeMember,
   resetTwoStep,
+  sendTestSos,
   setUserPassword,
   signOut,
 } from "@/api.js";
@@ -221,6 +249,8 @@ const changed = ref(null); // { username, text: message key } after a reset that
 const inviteTo = ref(null);
 const person = reactive({ name: "", username: "", password: "" });
 const groupName = ref("");
+const testTo = ref(null); // group id, or null for everyone
+const testSent = ref(null); // recipients of the last test that went out
 let usernameEdited = false; // stop suggesting once they type their own
 
 // Move focus into a form or confirmation as it replaces the button that opened it
@@ -231,6 +261,7 @@ function show(key) {
   draft.value = "";
   errorAt.value = null;
   changed.value = null;
+  testSent.value = null;
 }
 function showAdd(g) {
   show(`add:${g.id}`);
@@ -294,6 +325,19 @@ async function addPerson() {
 
 async function addGroup() {
   if (await run(() => createGroup(groupName.value.trim()), "add-group")) groupName.value = "";
+}
+
+async function sendTest() {
+  busy.value = true;
+  try {
+    const { recipients } = await sendTestSos(testTo.value);
+    close();
+    testSent.value = recipients;
+  } catch (e) {
+    fail(e, "testsos");
+  } finally {
+    busy.value = false;
+  }
 }
 
 async function leave() {
