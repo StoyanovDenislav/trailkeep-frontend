@@ -1,235 +1,131 @@
-import config from "@/config";
-import { log, logLevels } from "@/logging";
-import { getApiUrl, getLocationHistoryCount } from "@/util";
+// Talks to the Trailkeep server on the same origin (in dev, Vite proxies /api to it). The server
+// signs people in and only returns people in their groups.
 
-/**
- * Fetch an API resource.
- *
- * @param {String} path API resource path
- * @param {Object} [params] Query parameters
- * @param {Object} [fetchOptions]
- *   fetch() options (merged with config.api.fetchOptions)
- * @returns {Promise<Response>} Response returned by the fetch call
- */
-const fetchApi = (path, params = {}, fetchOptions = {}) => {
-  const url = getApiUrl(path);
-  Object.keys(params).forEach((key) => url.searchParams.set(key, params[key]));
-  log("HTTP", `GET ${url.href}`);
-  return fetch(url.href, {
-    ...fetchOptions,
-    ...config.api.fetchOptions,
-  }).catch((error) => {
-    if (error.name === "AbortError") {
-      log("HTTP", `GET ${url.href} - Request was aborted`, logLevels.WARNING);
-    } else {
-      log("HTTP", error, logLevels.ERROR);
-    }
-  });
-};
+export class SignedOut extends Error {}
 
-/**
- * Get the recorder's version.
- *
- * @returns {Promise<String>} Version
- */
-export const getVersion = async () => {
-  const response = await fetchApi("/api/0/version");
-  const json = await response.json();
-  const version = json.version;
-  log("API", () => `[getVersion] ${version}`);
-  return version;
-};
+async function getJson(path, params = {}) {
+  const url = new URL(path, window.location.origin);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url, { credentials: "same-origin" });
+  if (res.status === 401) throw new SignedOut();
+  if (!res.ok) throw new Error((await res.text()).trim() || `${res.status} from ${url.pathname}`);
+  return res.json();
+}
 
-/**
- * Get all users.
- *
- * @returns {Promise<User[]>} Array of usernames
- */
-export const getUsers = async () => {
-  const response = await fetchApi("/api/0/list");
-  const json = await response.json();
-  const users = json.results;
-  log("API", () => `[getUsers] Fetched ${users.length} users`);
-  return users;
-};
+export const getMe = () => getJson("/api/me");
 
-/**
- * Get all devices for the provided users.
- *
- * @param {User[]} users Array of usernames
- * @returns {Promise<{User: Device[]}>}
- *   Object mapping each username to an array of device names
- */
-export const getDevices = async (users) => {
-  const devices = {};
-  await Promise.all(
-    users.map(async (user) => {
-      const response = await fetchApi(`/api/0/list`, { user });
-      const json = await response.json();
-      const userDevices = json.results;
-      devices[user] = userDevices;
-    })
-  );
-  log("API", () => {
-    const devicesCount = Object.keys(devices)
-      .map((user) => devices[user].length)
-      .reduce((a, b) => a + b, 0);
-    return (
-      `[getDevices] Fetched ${devicesCount} ` +
-      `devices for ${users.length} users`
-    );
-  });
-  return devices;
-};
-
-/**
- * Get last locations for a specific or all user/device.
- *
- * @param {User} [user] Get last locations of all devices from this user
- * @param {Device} [device] Get last location of specific device
- * @returns {Promise<OTLocation[]>} Array of last location objects
- */
-export const getLastLocations = async (user, device) => {
-  const params = {};
-  if (user) {
-    params["user"] = user;
-    if (device) {
-      params["device"] = device;
-    }
+/** Sign-in refused. `step` is "code" (ask for the authenticator code) or "enroll" (also has secret and otpauthUrl). */
+export class SignInError extends Error {
+  constructor({ message, step, secret, otpauthUrl }) {
+    super(message || "Sign-in failed. Try again.");
+    Object.assign(this, { step, secret, otpauthUrl });
   }
-  const response = await fetchApi("/api/0/last", params);
-  const json = await response.json();
-  const lastLocations = json;
-  log(
-    "API",
-    () => `[getLastLocations] Fetched ${lastLocations.length} last locations`
-  );
-  return lastLocations;
-};
+}
 
-/**
- * Get the location history of a specific user/device.
- *
- * @param {User} user Username
- * @param {Device} device Device name
- * @param {String} start Start date and time in UTC
- * @param {String} end End date and time in UTC
- * @param {Object} [fetchOptions] fetch() options
- * @returns {Promise<OTLocation[]>} Array of location history objects
- */
-export const getUserDeviceLocationHistory = async (
-  user,
-  device,
-  start,
-  end,
-  fetchOptions
-) => {
-  const response = await fetchApi(
-    "/api/0/locations",
-    {
-      from: start,
-      to: end,
-      user,
-      device,
-      format: "json",
-    },
-    fetchOptions
-  );
-  const json = await response.json();
-  // We need to manually sort by timestamp, otherwise the line segments may be
-  // drawn in the wrong order. The recorder API simply returns entries in the
-  // same order in which they are in each *.rec file.
-  // See https://github.com/owntracks/frontend/issues/67.
-  const userDeviceLocationHistory = json.data.sort((a, b) => a.tst - b.tst);
-  log(
-    "API",
-    () =>
-      `[getUserDeviceLocationHistory] Fetched ` +
-      `${userDeviceLocationHistory.length} locations for ` +
-      `${user}/${device} from ${start} - ${end}`
-  );
-  return userDeviceLocationHistory;
-};
-
-/**
- * Get the location history of multiple devices.
- *
- * @param {{User: Device[]}} devices
- *   Devices of which the history should be fetched
- * @param {String} start Start date and time in UTC
- * @param {String} end End date and time in UTC
- * @param {Object} [fetchOptions] fetch() options
- * @returns {Promise<LocationHistory>} Location history
- */
-export const getLocationHistory = async (devices, start, end, fetchOptions) => {
-  const locationHistory = {};
-  await Promise.all(
-    Object.keys(devices).map(async (user) => {
-      locationHistory[user] = {};
-      await Promise.all(
-        devices[user].map(async (device) => {
-          locationHistory[user][device] = await getUserDeviceLocationHistory(
-            user,
-            device,
-            start,
-            end,
-            fetchOptions
-          );
-        })
-      );
-    })
-  );
-  log("API", () => {
-    const locationHistoryCount = getLocationHistoryCount(locationHistory);
-    return (
-      "[getLocationHistory] Fetched " +
-      `${locationHistoryCount} locations in total`
-    );
+/** Resolves to the user, or rejects with a SignInError carrying the server's explanation and next step. */
+export async function signIn(username, password, code, newPassword) {
+  const body = { username, password };
+  if (code) body.code = code;
+  if (newPassword) body.newPassword = newPassword; // step "change": the admin set this password
+  const res = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
-  return locationHistory;
-};
+  if (!res.ok) throw new SignInError(await res.json().catch(() => ({})));
+  return res.json();
+}
 
-/**
- * Connect to the WebSocket API, reconnect when necessary and handle received
- * messages.
- *
- * @param {WebSocketLocationCallback} [callback] Callback for location messages
- */
-export const connectWebsocket = async (callback) => {
-  let url = getApiUrl("/ws/last");
-  url.protocol = url.protocol.replace("http", "ws");
-  url = url.href;
-  const ws = new WebSocket(url);
-  log("WS", `Connecting to ${url}`);
-  ws.onopen = () => {
-    log("WS", "Connected");
-    ws.send("LAST");
-  };
-  ws.onclose = (event) => {
-    log(
-      "WS",
-      `Disconnected unexpectedly (reason: ${
-        event.reason || "unknown"
-      }). Reconnecting in one second.`,
-      logLevels.WARNING
-    );
-    setTimeout(connectWebsocket, 1000);
-  };
-  ws.onmessage = async (msg) => {
-    if (msg.data) {
-      try {
-        const data = JSON.parse(msg.data);
-        if (data._type === "location") {
-          log("WS", "Location update received");
-          callback && (await callback());
-        }
-      } catch (err) {
-        if (msg.data !== "LAST") {
-          log("WS", err, logLevels.ERROR);
-        }
-      }
-    } else {
-      log("WS", "Ping");
-    }
-  };
-};
+export const signOut = () => fetch("/api/logout", { method: "POST" });
+
+/** Latest location of every user/device (includes card name when there is one). */
+export const getPeople = () => getJson("/api/0/last");
+
+/** One day of points for a person, sorted by time. `from`/`to` are Date objects. */
+export async function getTrail(username, device, from, to) {
+  const utc = (d) => d.toISOString().slice(0, 19);
+  const json = await getJson("/api/0/locations", {
+    user: username,
+    device,
+    from: utc(from),
+    to: utc(to),
+    format: "json",
+  });
+  return (json.data || [])
+    .filter((p) => p._type === "location")
+    .sort((a, b) => a.tst - b.tst);
+}
+
+/** Calls onLocation() whenever someone in your groups sends a location. EventSource reconnects on its own. */
+export function watchLocations(onLocation) {
+  const events = new EventSource("/api/events");
+  events.addEventListener("location", () => onLocation());
+  return () => events.close();
+}
+
+async function postJson(path, body) {
+  const res = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 401) throw new SignedOut();
+  if (!res.ok) throw new Error((await res.text()).trim() || "Something went wrong. Try again.");
+  return res.json();
+}
+
+/** { url, expiresAt } for a one-time invite to your (first) group. */
+export const createInvite = (groupId) => postJson("/api/invites", groupId ? { groupId } : {});
+
+/** { group, invitedBy, expiresAt }, or throws with the reason (expired, used). */
+export const getInvite = (code) => getJson(`/api/invites/${encodeURIComponent(code)}`);
+
+/** Creates the account; resolves to { user }. No session: sign in next (which enrolls the authenticator). */
+export const acceptInvite = (code, name, username, password) =>
+  postJson(`/api/invites/${encodeURIComponent(code)}/accept`, { name, username, password });
+
+/** owntracks:// link that sets up Trailkeep or stock OwnTracks from a complete config (password and tid included). */
+export function appSetupLinkFromConfig(config) {
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(config))));
+  return `owntracks:///config?inline=${encodeURIComponent(b64)}`;
+}
+
+// Admin (accounts with admin: true). 204 responses have no body, so these resolve to null.
+async function send(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401) throw new SignedOut();
+  if (!res.ok) throw new Error((await res.text()).trim() || "Something went wrong. Try again.");
+  return res.status === 204 ? null : res.json();
+}
+
+const enc = encodeURIComponent;
+// Phones (members only): each gets its own app password. [{ id, label, createdAt, lastUsedAt | null }], unix seconds
+export const getAppPasswords = () => getJson("/api/app-passwords");
+/** { id, config }; config holds the new password, shown only this once. */
+export const createAppPassword = (label) => send("POST", "/api/app-passwords", { label });
+export const deleteAppPassword = (id) => send("DELETE", `/api/app-passwords/${enc(id)}`);
+
+// Groups the signed-in person is in. [{ id, name, members: [{ username, name }] }]
+export const getMyGroups = () => getJson("/api/groups");
+/** { id, name }; the creator is the first member. */
+export const createMyGroup = (name) => send("POST", "/api/groups", { name });
+export const leaveGroup = (id) => send("POST", `/api/groups/${enc(id)}/leave`);
+
+/** [{ username, name, admin, groups: [{ id, name }], lastSeen: unix seconds | null }] */
+export const getUsers = () => getJson("/api/admin/users");
+export const createUser = (username, name, password) => send("POST", "/api/admin/users", { username, name, password });
+export const setUserPassword = (username, password) => send("POST", `/api/admin/users/${enc(username)}/password`, { password });
+export const resetTwoStep = (username) => send("POST", `/api/admin/users/${enc(username)}/reset-2fa`);
+export const deleteUser = (username) => send("DELETE", `/api/admin/users/${enc(username)}`);
+/** [{ id, name, members: [{ username, name }] }] */
+export const getGroups = () => getJson("/api/admin/groups");
+export const createGroup = (name) => send("POST", "/api/admin/groups", { name });
+export const deleteGroup = (id) => send("DELETE", `/api/admin/groups/${enc(id)}`);
+export const addMember = (id, username) => send("POST", `/api/admin/groups/${enc(id)}/members`, { username });
+export const removeMember = (id, username) => send("DELETE", `/api/admin/groups/${enc(id)}/members/${enc(username)}`);
+/** { url, expiresAt } for a one-time invite to this group. */
+export const createGroupInvite = (id) => send("POST", `/api/admin/groups/${enc(id)}/invites`);

@@ -1,3 +1,35 @@
+# Trailkeep Frontend
+
+> **Trailkeep is built on [OwnTracks](https://owntracks.org).**
+> Almost all of the foundation here is the work of the OwnTracks project, in particular Linus Groh, along with everyone who has contributed to [owntracks/frontend](https://github.com/owntracks/frontend). Trailkeep is a personal fork that adds features I wanted and works on battery use. Thank you to the OwnTracks team for building and maintaining such excellent free software.
+>
+> Trailkeep is not affiliated with or endorsed by OwnTracks. Bugs in Trailkeep belong here, not upstream. Changes that are generally useful will be offered back to OwnTracks. This fork stays under the original MIT license, and the original copyright notices are kept.
+
+## What Trailkeep changes in the web app
+
+- **A new map page**: People panel with plain status, a group switcher, edge bubbles for people off screen, a globe button to see everyone, live updates.
+- **History**: a person's trail for a day, 7 days or 30 days with stops, plus a heatmap and every point, as the recorder's pages had.
+- **Sign-in with two-step verification**, and a forced password change when an admin set the password.
+- **Phone setup by QR code**: creates a random password for that phone only.
+- **Invites and groups**, and an **admin panel** for people, groups, passwords and two-step resets.
+- **A first-visit tour**, replayable from the account dialog.
+- **The same design as the Android app**, in light and dark.
+
+It talks to the Trailkeep server, not the OwnTracks recorder. The full list and the security changes are in the `trailkeep-server` README.
+
+## Disclaimer
+
+Trailkeep is provided as is, without warranty of any kind. It is not medically or otherwise certified, and it is not a medical device or an emergency service: treat it as such. To the fullest extent the law allows, its author accepts no liability for any harm, loss or damage arising from using it or relying on it. SOS, crash detection and fall detection have not been thoroughly tested and should not be relied on in an emergency. Exercise caution always and call your emergency services if you can.
+
+
+## Hosting and name
+
+**We do not host any Trailkeep instances.** Trailkeep is self-hosted: you run your own server. Anyone offering you a Trailkeep server or account is not us. If that ever changes, we will announce it in the `trailkeep-server` README first. Trailkeep™ is this project's name: please give modified versions their own name.
+
+---
+
+*The original OwnTracks README follows.*
+
 # OwnTracks Frontend
 
 ![Version](https://img.shields.io/github/package-json/v/owntracks/frontend)

@@ -1,33 +1,12 @@
-import Vue from "vue";
-import VueModal from "vue-js-modal";
-import VueOutsideEvents from "vue-outside-events";
-import VueMq from "vue-mq";
+import { createApp } from "vue";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-semi-condensed/500.css";
+import "@fontsource/barlow-semi-condensed/600.css";
+import "@fontsource/barlow-semi-condensed/700.css";
+import "./styles.css";
+import App from "./App.vue";
 
-import App from "@/App.vue";
-import config from "@/config";
-import { log } from "@/logging";
-import i18n from "@/i18n";
-import router from "@/router";
-import store from "@/store";
-
-Vue.use(VueModal);
-Vue.use(VueOutsideEvents);
-Vue.use(VueMq, {
-  breakpoints: {
-    sm: 1300,
-    lg: Infinity,
-  },
-});
-
-Vue.config.productionTip = false;
-
-log("CONFIG", config);
-
-Vue.prototype.$config = config;
-
-new Vue({
-  i18n,
-  router,
-  store,
-  render: (h) => h(App),
-}).$mount("#app");
+createApp(App).mount("#app");
