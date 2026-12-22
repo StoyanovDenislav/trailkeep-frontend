@@ -1,20 +1,20 @@
 <template>
   <form class="twostep" @submit.prevent="submit">
     <template v-if="enroll">
-      <h2 class="title">Turn on two-step sign-in</h2>
-      <p class="lede">Use an authenticator app such as Aegis, 2FAS or Google Authenticator. Scan this code with it.</p>
-      <img v-if="qr" class="qr" :src="qr" alt="Authenticator QR code" width="200" height="200" />
-      <p class="hint">Can't scan? Enter this key in the app instead:</p>
+      <h2 class="title">{{ t("twoStep.enrollTitle") }}</h2>
+      <p class="lede">{{ t("twoStep.enrollLede") }}</p>
+      <img v-if="qr" class="qr" :src="qr" :alt="t('twoStep.qrAlt')" width="200" height="200" />
+      <p class="hint">{{ t("twoStep.cantScan") }}</p>
       <div class="secret">
         <code id="totp-secret">{{ grouped }}</code>
-        <button type="button" class="secondary" @click="copy">{{ copied ? "Copied" : "Copy key" }}</button>
+        <button type="button" class="secondary" @click="copy">{{ copied ? t("common.copied") : t("twoStep.copyKey") }}</button>
       </div>
     </template>
-    <h2 v-else class="title">Two-step sign-in</h2>
+    <h2 v-else class="title">{{ t("twoStep.title") }}</h2>
 
     <p class="message" :role="tried ? 'alert' : null">{{ message }}</p>
 
-    <label for="totp-code">6-digit code</label>
+    <label for="totp-code">{{ t("twoStep.codeLabel") }}</label>
     <input
       id="totp-code"
       ref="field"
@@ -27,8 +27,8 @@
       @input="typed"
     />
 
-    <button class="primary" type="submit" :disabled="busy">{{ busy ? "Checking…" : "Sign in" }}</button>
-    <button class="secondary" type="button" @click="$emit('back')">Back</button>
+    <button class="primary" type="submit" :disabled="busy">{{ busy ? t("twoStep.checking") : t("signIn.signIn") }}</button>
+    <button class="secondary" type="button" @click="$emit('back')">{{ t("common.back") }}</button>
   </form>
 </template>
 
@@ -37,6 +37,7 @@ import QRCode from "qrcode";
 import { computed, onMounted, ref, watch } from "vue";
 import { SignInError, signIn } from "@/api.js";
 import { groupSecret } from "@/admin.js";
+import { t } from "@/i18n.js";
 
 // challenge: the SignInError with step "code" or "enroll" from the password step
 const props = defineProps({

@@ -3,7 +3,7 @@
     <section class="card">
       <h1 class="brand">Trailkeep</h1>
 
-      <p v-if="loading" class="lede">Checking your invite…</p>
+      <p v-if="loading" class="lede">{{ t("join.checking") }}</p>
 
       <template v-else-if="problem">
         <p class="lede">{{ problem }}</p>
@@ -12,13 +12,13 @@
       <!-- Step 1: create the account -->
       <form v-else-if="stage === 'account'" class="form" @submit.prevent="submit">
         <p class="lede">
-          {{ invite.invitedBy }} invited you to share locations with <strong>{{ invite.group }}</strong>.
+          <T k="join.invited" :params="{ name: invite.invitedBy }"><template #group><strong>{{ invite.group }}</strong></template></T>
         </p>
 
-        <label for="name">Your name</label>
+        <label for="name">{{ t("join.yourName") }}</label>
         <input id="name" v-model="name" autocomplete="name" required @input="suggestUsername" />
 
-        <label for="username">Username</label>
+        <label for="username">{{ t("common.username") }}</label>
         <input
           id="username"
           v-model="username"
@@ -28,14 +28,14 @@
           required
           @input="usernameEdited = true"
         />
-        <p class="hint">Lowercase letters, digits, - and _.</p>
+        <p class="hint">{{ t("join.usernameHint") }}</p>
 
-        <label for="password">Password</label>
+        <label for="password">{{ t("common.password") }}</label>
         <input id="password" v-model="password" type="password" autocomplete="new-password" minlength="10" required />
-        <p class="hint">At least 10 characters. You use it to sign in on the web.</p>
+        <p class="hint">{{ t("join.passwordHint") }}</p>
 
         <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <button class="primary" type="submit" :disabled="busy">{{ busy ? "Creating your account…" : "Join" }}</button>
+        <button class="primary" type="submit" :disabled="busy">{{ busy ? t("join.creating") : t("join.join") }}</button>
       </form>
 
       <!-- Step 2: turn on two-step sign-in (the first sign-in enrolls the authenticator) -->
@@ -50,15 +50,15 @@
 
       <!-- Account made, but sign-in didn't continue here: finish it on the sign-in page -->
       <div v-else-if="stage === 'signin'" class="form">
-        <p class="lede">Your account is ready. {{ error }}</p>
-        <a class="primary" href="/">Sign in</a>
+        <p class="lede">{{ t("join.ready") }} {{ error }}</p>
+        <a class="primary" href="/">{{ t("signIn.signIn") }}</a>
       </div>
 
       <!-- Step 3: set up the phone -->
       <div v-else class="form">
-        <p class="lede">You're in, {{ name.trim() }}. Now set up the app on your phone.</p>
-        <PhoneSetup label="Phone" @signed-out="stage = 'signin'" />
-        <a class="primary" href="/">Open the map</a>
+        <p class="lede">{{ t("join.youreIn", { name: name.trim() }) }}</p>
+        <PhoneSetup :label="t('join.phoneLabel')" @signed-out="stage = 'signin'" />
+        <a class="primary" href="/">{{ t("join.openMap") }}</a>
       </div>
     </section>
   </main>
@@ -70,6 +70,7 @@ import { SignInError, acceptInvite, getInvite, signIn } from "@/api.js";
 import { usernameFrom } from "@/admin.js";
 import PhoneSetup from "@/components/PhoneSetup.vue";
 import TwoStep from "@/components/TwoStep.vue";
+import { T, t } from "@/i18n.js";
 
 const props = defineProps({ code: { type: String, required: true } });
 

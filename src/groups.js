@@ -1,5 +1,7 @@
 // Group ("circle") switcher logic for the map side. A selection is a group id, or null for everyone.
 
+import { t } from "@/i18n.js";
+
 const KEY = "trailkeep.group";
 
 /** People whose username is in the group; everyone when groupId is null or unknown. */
@@ -14,7 +16,7 @@ export function inGroup(people, groups, groupId) {
 export const existingGroup = (groups, groupId) =>
   groups.find((g) => String(g.id) === String(groupId))?.id ?? null;
 
-export const memberCount = (g) => (g.members.length === 1 ? "1 person" : `${g.members.length} people`);
+export const memberCount = (g) => t("groups.memberCount", { count: g.members.length });
 
 /** Group an invite goes into: the selected one, the only one, or null when they must choose. */
 export const inviteGroup = (groups, groupId) => existingGroup(groups, groupId) ?? (groups.length === 1 ? groups[0].id : null);

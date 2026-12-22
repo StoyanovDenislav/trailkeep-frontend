@@ -6,31 +6,31 @@
       <!-- Set up a phone: name it, then show its QR / link -->
       <template v-if="setup === 'name'">
         <form class="inline" @submit.prevent="setup = 'show'">
-          <label for="phone-label">Name this phone</label>
-          <input id="phone-label" v-model="label" v-focus maxlength="40" required autocomplete="off" placeholder="Pixel, iPhone…" />
+          <label for="phone-label">{{ t("account.namePhone") }}</label>
+          <input id="phone-label" v-model="label" v-focus maxlength="40" required autocomplete="off" :placeholder="t('account.namePhonePlaceholder')" />
           <div class="actions">
-            <button type="submit" class="primary" :disabled="!label.trim()">Continue</button>
-            <button type="button" class="secondary" @click="setup = null">Cancel</button>
+            <button type="submit" class="primary" :disabled="!label.trim()">{{ t("common.continue") }}</button>
+            <button type="button" class="secondary" @click="setup = null">{{ t("common.cancel") }}</button>
           </div>
         </form>
       </template>
       <template v-else-if="setup === 'show'">
         <PhoneSetup :label="label.trim()" @created="load" @signed-out="$emit('signed-out')" />
-        <button v-focus type="button" class="primary" @click="setup = null">Done</button>
+        <button v-focus type="button" class="primary" @click="setup = null">{{ t("common.done") }}</button>
       </template>
 
       <template v-else>
-        <h3 class="subtitle">Your phones</h3>
+        <h3 class="subtitle">{{ t("account.yourPhones") }}</h3>
         <p v-if="loadError" class="problem" role="alert">{{ loadError }}</p>
-        <p v-else-if="loaded && !phones.length" class="empty">No phones yet. Set one up so your people can see you.</p>
+        <p v-else-if="loaded && !phones.length" class="empty">{{ t("account.noPhones") }}</p>
         <ul class="rows">
           <li v-for="p in phones" :key="p.id" class="row">
             <div v-if="removing === p.id" class="inline" role="group">
-              <p class="confirm">Remove {{ p.label }}? It stops sharing until you set it up again.</p>
+              <p class="confirm">{{ t("account.removeConfirm", { phone: p.label }) }}</p>
               <p v-if="error" class="problem" role="alert">{{ error }}</p>
               <div class="actions">
-                <button type="button" class="secondary" :disabled="busy" @click="remove(p)">Remove</button>
-                <button v-focus type="button" class="secondary" @click="removing = null">Keep</button>
+                <button type="button" class="secondary" :disabled="busy" @click="remove(p)">{{ t("common.remove") }}</button>
+                <button v-focus type="button" class="secondary" @click="removing = null">{{ t("common.keep") }}</button>
               </div>
             </div>
             <template v-else>
@@ -38,16 +38,17 @@
                 <span class="name">{{ p.label }}</span>
                 <span class="meta">{{ phoneMeta(p) }}</span>
               </span>
-              <button type="button" class="secondary" @click="askRemove(p)">Remove</button>
+              <button type="button" class="secondary" @click="askRemove(p)">{{ t("common.remove") }}</button>
             </template>
           </li>
         </ul>
         <div class="actions">
-          <button v-focus type="button" class="primary" @click="startSetup">Set up a phone</button>
-          <button type="button" class="secondary" @click="$emit('tour')">Take the tour</button>
-          <button type="button" class="secondary" @click="leave">Sign out</button>
+          <button v-focus type="button" class="primary" @click="startSetup">{{ t("account.setUpPhone") }}</button>
+          <button type="button" class="secondary" @click="$emit('tour')">{{ t("account.takeTour") }}</button>
+          <button type="button" class="secondary" @click="leave">{{ t("common.signOut") }}</button>
         </div>
-        <button type="button" class="secondary close" @click="$emit('close')">Close</button>
+        <LanguagePicker />
+        <button type="button" class="secondary close" @click="$emit('close')">{{ t("common.close") }}</button>
       </template>
     </section>
   </div>
@@ -58,6 +59,8 @@ import { onMounted, ref } from "vue";
 import PhoneSetup from "@/components/PhoneSetup.vue";
 import { SignedOut, deleteAppPassword, getAppPasswords, signOut } from "@/api.js";
 import { phoneMeta } from "@/admin.js";
+import LanguagePicker from "@/components/LanguagePicker.vue";
+import { t } from "@/i18n.js";
 
 defineProps({ me: { type: Object, required: true } });
 const emit = defineEmits(["close", "signed-out", "tour"]);

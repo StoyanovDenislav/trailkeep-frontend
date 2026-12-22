@@ -8,5 +8,6 @@ import "@fontsource/barlow-semi-condensed/600.css";
 import "@fontsource/barlow-semi-condensed/700.css";
 import "./styles.css";
 import App from "./App.vue";
+import { ready } from "./i18n.js";
 
-createApp(App).mount("#app");
+ready.then(() => createApp(App).mount("#app"));

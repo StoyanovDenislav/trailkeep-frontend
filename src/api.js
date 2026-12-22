@@ -1,5 +1,6 @@
 // Talks to the Trailkeep server on the same origin (in dev, Vite proxies /api to it). The server
-// signs people in and only returns people in their groups.
+// signs people in and only returns people in their groups. Error sentences from the server are shown as-is (English).
+import { t } from "@/i18n.js";
 
 export class SignedOut extends Error {}
 
@@ -17,7 +18,7 @@ export const getMe = () => getJson("/api/me");
 /** Sign-in refused. `step` is "code" (ask for the authenticator code) or "enroll" (also has secret and otpauthUrl). */
 export class SignInError extends Error {
   constructor({ message, step, secret, otpauthUrl }) {
-    super(message || "Sign-in failed. Try again.");
+    super(message || t("error.signInFailed"));
     Object.assign(this, { step, secret, otpauthUrl });
   }
 }
@@ -70,7 +71,7 @@ async function postJson(path, body) {
     body: JSON.stringify(body),
   });
   if (res.status === 401) throw new SignedOut();
-  if (!res.ok) throw new Error((await res.text()).trim() || "Something went wrong. Try again.");
+  if (!res.ok) throw new Error((await res.text()).trim() || t("error.generic"));
   return res.json();
 }
 
@@ -98,7 +99,7 @@ async function send(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (res.status === 401) throw new SignedOut();
-  if (!res.ok) throw new Error((await res.text()).trim() || "Something went wrong. Try again.");
+  if (!res.ok) throw new Error((await res.text()).trim() || t("error.generic"));
   return res.status === 204 ? null : res.json();
 }
 

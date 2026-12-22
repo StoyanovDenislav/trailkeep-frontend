@@ -6,7 +6,7 @@ import version from "vite-plugin-package-version";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: "",
+  base: "/", // absolute: pages like /join/<code> and /setup/<code> must still find /assets/
   plugins: [vue(), version()],
   resolve: {
     alias: {

@@ -1,5 +1,6 @@
 <template>
-  <JoinPage v-if="joinCode" :code="joinCode" />
+  <SetupPage v-if="setupCode" :code="setupCode" />
+  <JoinPage v-else-if="joinCode" :code="joinCode" />
   <SignIn v-else-if="signedOut" @signed-in="onSignedIn" />
   <!-- Admin accounts only manage people and groups: they are not tracked and never see the map -->
   <AdminPanel v-else-if="me?.admin" :me="me" @signed-out="signOutLocally" />
@@ -17,7 +18,7 @@
   />
   <!-- Top of the map: which group is shown (pill, teleported from PeoplePanel) and zoom out to everyone -->
   <div id="map-top" class="map-top">
-    <button class="map-ctl map-ctl--icon globe" type="button" aria-label="Zoom out to everyone" title="Zoom out to everyone" @click="mapView?.showEveryone()">
+    <button class="map-ctl map-ctl--icon globe" type="button" :aria-label="t('map.showEveryone')" :title="t('map.showEveryone')" @click="mapView?.showEveryone()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg>
     </button>
   </div>
@@ -47,7 +48,7 @@
   <AccountDialog v-if="accountOpen" :me="me" @close="accountOpen = false" @signed-out="signOutLocally" @tour="startTour" />
   <Tour v-if="touring" @done="endTour" />
   <InviteDialog v-if="inviteTo !== undefined" :group-id="inviteTo" @close="inviteTo = undefined" />
-  <p v-if="error" class="error" role="alert">{{ error }}</p>
+  <p v-if="error" class="error" role="alert">{{ t(error) }}</p>
   </template>
 </template>
 
@@ -57,6 +58,7 @@ import MapView from "@/components/MapView.vue";
 import PeoplePanel from "@/components/PeoplePanel.vue";
 import SignIn from "@/components/SignIn.vue";
 import JoinPage from "@/components/JoinPage.vue";
+import SetupPage from "@/components/SetupPage.vue";
 import InviteDialog from "@/components/InviteDialog.vue";
 import AdminPanel from "@/components/AdminPanel.vue";
 import AccountDialog from "@/components/AccountDialog.vue";
@@ -65,6 +67,7 @@ import { SignedOut, getMe, getMyGroups, getPeople, getTrail, watchLocations } fr
 import { existingGroup, inGroup, loadChoice, saveChoice } from "@/groups.js";
 import { personKey } from "@/status.js";
 import { findStops } from "@/trail.js";
+import { t } from "@/i18n.js";
 
 const people = ref([]);
 const selectedKey = ref(null);
@@ -106,6 +109,8 @@ const groupId = ref(null); // null: everyone in all my groups
 const me = ref(null); // GET /api/me, or the user from sign-in; nothing renders until it is known
 // Invite links look like /join/<code>; that page works without signing in
 const joinCode = window.location.pathname.match(/^\/join\/([0-9a-f]{32})$/)?.[1] || null;
+// First run: the server logs /setup/<code> while it has no accounts
+const setupCode = window.location.pathname.match(/^\/setup\/([0-9a-f]{32})$/)?.[1] || null;
 let stopWatching = null;
 
 // Most recent first, like Life360
@@ -126,7 +131,7 @@ async function loadPeople() {
     error.value = "";
   } catch (e) {
     if (e instanceof SignedOut) return signOutLocally();
-    error.value = "Can't reach your server. Check that it is running.";
+    error.value = "error.unreachable"; // message key
   }
 }
 
@@ -211,7 +216,7 @@ function shiftDay(n) {
 watch([selectedKey, day, range], loadTrail);
 
 onMounted(async () => {
-  if (joinCode) return;
+  if (joinCode || setupCode) return;
   try {
     me.value = await getMe();
     if (!me.value.admin) start();

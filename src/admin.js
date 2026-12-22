@@ -1,3 +1,4 @@
+import { locale, t } from "@/i18n.js";
 import { ago } from "@/status.js";
 
 // Pure helpers for the admin panel, sign-in, the join page and phones (tested in tests/admin.test.js).
@@ -21,7 +22,12 @@ export const groupSecret = (secret) => (secret || "").replace(/\s+/g, "").match(
 
 /** The line under a phone's name: "Used 3 h ago · added 4 Dec 2026", or "Never used · added …". Times in unix seconds. */
 export function phoneMeta(p, now = Date.now() / 1000) {
-  const a = p.lastUsedAt == null ? "" : ago(p.lastUsedAt, now);
-  const used = !a ? "Never used" : a === "Now" ? "Used just now" : `Used ${a}`;
-  return `${used} · added ${new Date(p.createdAt * 1000).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}`;
+  const used =
+    p.lastUsedAt == null
+      ? t("phones.neverUsed")
+      : now - p.lastUsedAt < 60
+        ? t("phones.usedJustNow")
+        : t("phones.used", { ago: ago(p.lastUsedAt, now, true) });
+  const date = new Date(p.createdAt * 1000).toLocaleDateString(locale.value, { day: "numeric", month: "short", year: "numeric" });
+  return t("phones.meta", { used, date });
 }

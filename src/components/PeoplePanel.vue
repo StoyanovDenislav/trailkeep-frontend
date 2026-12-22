@@ -1,6 +1,6 @@
 <template>
-  <aside ref="panel" class="panel" :class="{ 'panel--open': open }" aria-label="People">
-    <button class="grabber" type="button" :aria-expanded="open" :aria-label="open ? 'Show less' : 'Show more'" @click="open = !open">
+  <aside ref="panel" class="panel" :class="{ 'panel--open': open }" :aria-label="t('people.title')">
+    <button class="grabber" type="button" :aria-expanded="open" :aria-label="open ? t('people.showLess') : t('people.showMore')" @click="open = !open">
       <span />
     </button>
 
@@ -13,17 +13,17 @@
           aria-haspopup="menu"
           :aria-expanded="menuOpen"
           aria-controls="group-menu"
-          :aria-label="`Group shown on the map: ${group ? group.name : 'All groups'}`"
+          :aria-label="t('groups.shownOnMap', { group: group ? group.name : t('groups.all') })"
           @click="toggleMenu"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3" /><circle cx="16" cy="9" r="3" /><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5" /></svg>
-          <span class="switch__label">{{ group ? group.name : "All groups" }}</span>
+          <span class="switch__label">{{ group ? group.name : t("groups.all") }}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="menuOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'" /></svg>
         </button>
-          <ul v-if="menuOpen" id="group-menu" ref="menu" class="menu" role="menu" aria-label="Show people from" @keydown="menuKeys">
+          <ul v-if="menuOpen" id="group-menu" ref="menu" class="menu" role="menu" :aria-label="t('groups.menuLabel')" @keydown="menuKeys">
             <li role="none">
               <button type="button" role="menuitemradio" :aria-checked="!group" class="menu__item" @click="pick(null)">
-                <span>All groups</span><span class="menu__note">Everyone you share with</span>
+                <span>{{ t("groups.all") }}</span><span class="menu__note">{{ t("groups.allNote") }}</span>
               </button>
             </li>
             <li v-for="g in groups" :key="g.id" role="none">
@@ -32,10 +32,10 @@
               </button>
             </li>
             <li role="none" class="menu__sep">
-              <button type="button" role="menuitem" class="menu__item" @click="show('new')">New group…</button>
+              <button type="button" role="menuitem" class="menu__item" @click="show('new')">{{ t("groups.new") }}</button>
             </li>
             <li v-if="group" role="none">
-              <button type="button" role="menuitem" class="menu__item" @click="show('leave')">Leave {{ group.name }}</button>
+              <button type="button" role="menuitem" class="menu__item" @click="show('leave')">{{ t("groups.leaveGroup", { group: group.name }) }}</button>
             </li>
           </ul>
       </div>
@@ -45,16 +45,16 @@
       <!-- People: everyone at a glance -->
       <div v-if="!selected" key="list" class="pane">
         <div class="head">
-          <h1 class="title">People</h1>
+          <h1 class="title">{{ t("people.title") }}</h1>
           <button class="invite" type="button" @click="invite">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5" /><path d="M3 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6" /></svg>
-            Invite
+            {{ t("people.invite") }}
           </button>
           <button
             v-if="me"
             class="tk-marker account"
             type="button"
-            :aria-label="`Your account and phones (${me.name || me.username})`"
+            :aria-label="t('people.account', { name: me.name || me.username })"
             @click="$emit('account')"
           >
             {{ initials(me) }}
@@ -63,47 +63,43 @@
 
 
         <form v-if="pane === 'new'" class="inline" @submit.prevent="create">
-          <label for="group-name">Group name</label>
-          <input id="group-name" v-model="draft" v-focus maxlength="60" required autocomplete="off" placeholder="Family, Climbing…" />
+          <label for="group-name">{{ t("groups.name") }}</label>
+          <input id="group-name" v-model="draft" v-focus maxlength="60" required autocomplete="off" :placeholder="t('groups.namePlaceholder')" />
           <p v-if="error" class="problem" role="alert">{{ error }}</p>
           <div class="actions">
-            <button type="submit" class="primary" :disabled="busy || !draft.trim()">Create group</button>
-            <button type="button" class="secondary" @click="close">Cancel</button>
+            <button type="submit" class="primary" :disabled="busy || !draft.trim()">{{ t("groups.create") }}</button>
+            <button type="button" class="secondary" @click="close">{{ t("common.cancel") }}</button>
           </div>
         </form>
 
         <div v-else-if="pane === 'leave' && group" class="inline" role="group">
-          <p class="confirm">
-            Leave {{ group.name }}? You'll stop seeing its people and they'll stop seeing you, unless you share another group.
-          </p>
+          <p class="confirm">{{ t("groups.leaveConfirm", { group: group.name }) }}</p>
           <p v-if="error" class="problem" role="alert">{{ error }}</p>
           <div class="actions">
-            <button type="button" class="secondary" :disabled="busy" @click="leave">Leave</button>
-            <button v-focus type="button" class="secondary" @click="close">Stay</button>
+            <button type="button" class="secondary" :disabled="busy" @click="leave">{{ t("groups.leave") }}</button>
+            <button v-focus type="button" class="secondary" @click="close">{{ t("groups.stay") }}</button>
           </div>
         </div>
 
         <div v-else-if="pane === 'choose'" class="inline" role="group" aria-labelledby="choose-title">
-          <p id="choose-title" class="confirm">Invite into which group?</p>
+          <p id="choose-title" class="confirm">{{ t("groups.inviteWhich") }}</p>
           <div class="actions">
             <button v-for="(g, i) in groups" :key="g.id" v-focus="i === 0" type="button" class="secondary" @click="inviteInto(g.id)">
               {{ g.name }}
             </button>
-            <button type="button" class="secondary" @click="close">Cancel</button>
+            <button type="button" class="secondary" @click="close">{{ t("common.cancel") }}</button>
           </div>
         </div>
 
         <div v-else-if="pane === 'created' && created" class="inline" role="status">
-          <p class="confirm">{{ created.name }} is ready. Invite people so they can see each other.</p>
+          <p class="confirm">{{ t("groups.created", { group: created.name }) }}</p>
           <div class="actions">
-            <button v-focus type="button" class="primary" @click="inviteInto(created.id)">Invite people to {{ created.name }}</button>
-            <button type="button" class="secondary" @click="close">Not now</button>
+            <button v-focus type="button" class="primary" @click="inviteInto(created.id)">{{ t("groups.inviteTo", { group: created.name }) }}</button>
+            <button type="button" class="secondary" @click="close">{{ t("groups.notNow") }}</button>
           </div>
         </div>
 
-        <p v-if="!people.length" class="empty">
-          No one is sharing with you yet. Invite someone, and they appear here once their phone sends a location.
-        </p>
+        <p v-if="!people.length" class="empty">{{ t("people.empty") }}</p>
         <ul class="rows">
           <li v-for="p in people" :key="key(p)">
             <button class="row" type="button" @click="$emit('select', key(p))">
@@ -128,7 +124,7 @@
       <div v-else :key="'person-' + selectedKey" class="pane">
         <button class="back" type="button" @click="$emit('back')">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-          People
+          {{ t("people.title") }}
         </button>
         <div class="person">
           <span class="tk-marker tk-marker--selected">{{ initials(selected) }}</span>
@@ -138,33 +134,33 @@
           </div>
         </div>
 
-        <p v-if="status(selected).speed != null" class="readout">{{ status(selected).speed }} km/h</p>
+        <p v-if="status(selected).speed != null" class="readout">{{ t("person.speed", { speed: status(selected).speed }) }}</p>
 
         <dl class="facts">
           <div>
-            <dt>Last update</dt>
+            <dt>{{ t("person.lastUpdate") }}</dt>
             <dd :class="{ warn: status(selected).stale }">{{ ago(selected.tst) }}</dd>
           </div>
           <div v-if="selected.batt != null">
-            <dt>Battery</dt>
+            <dt>{{ t("person.battery") }}</dt>
             <dd><Battery :level="selected.batt" /></dd>
           </div>
         </dl>
 
         <div class="day">
-          <button type="button" class="icon-btn" :aria-label="range === 1 ? 'Previous day' : 'Earlier'" @click="$emit('day', -range)">
+          <button type="button" class="icon-btn" :aria-label="range === 1 ? t('person.previousDay') : t('person.earlier')" @click="$emit('day', -range)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <span class="day__label">{{ dayLabel }}</span>
-          <button type="button" class="icon-btn" :aria-label="range === 1 ? 'Next day' : 'Later'" :disabled="isToday" @click="$emit('day', range)">
+          <button type="button" class="icon-btn" :aria-label="range === 1 ? t('person.nextDay') : t('person.later')" :disabled="isToday" @click="$emit('day', range)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
-        <div class="seg" role="radiogroup" aria-label="How many days">
-          <button v-for="r in RANGES" :key="r.days" type="button" role="radio" :aria-checked="range === r.days" @click="$emit('range', r.days)">{{ r.label }}</button>
+        <div class="seg" role="radiogroup" :aria-label="t('person.range.label')">
+          <button v-for="r in RANGES" :key="r.days" type="button" role="radio" :aria-checked="range === r.days" @click="$emit('range', r.days)">{{ t(r.label) }}</button>
         </div>
-        <div class="seg" role="radiogroup" aria-label="Show on the map as">
-          <button v-for="l in LAYERS" :key="l.id" type="button" role="radio" :aria-checked="layer === l.id" @click="$emit('layer', l.id)">{{ l.label }}</button>
+        <div class="seg" role="radiogroup" :aria-label="t('person.layer.label')">
+          <button v-for="l in LAYERS" :key="l.id" type="button" role="radio" :aria-checked="layer === l.id" @click="$emit('layer', l.id)">{{ t(l.label) }}</button>
         </div>
         <p class="meta day__summary">{{ daySummary }}</p>
       </div>
@@ -177,6 +173,7 @@ import { computed, h, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { SignedOut, createMyGroup, leaveGroup } from "@/api.js";
 import { existingGroup, inviteGroup, memberCount } from "@/groups.js";
 import { ago, displayName, initials, personKey as key, statusLine } from "@/status.js";
+import { locale, t } from "@/i18n.js";
 
 const props = defineProps({
   people: { type: Array, required: true },
@@ -203,32 +200,33 @@ const status = (p) => statusLine(p);
 const statusClass = (p) => ({ moving: status(p).kind === "driving", warn: status(p).stale });
 
 const isToday = computed(() => props.day.toDateString() === new Date().toDateString());
+// label: message key
 const RANGES = [
-  { days: 1, label: "Day" },
-  { days: 7, label: "7 days" },
-  { days: 30, label: "30 days" },
+  { days: 1, label: "person.range.day" },
+  { days: 7, label: "person.range.days7" },
+  { days: 30, label: "person.range.days30" },
 ];
 const LAYERS = [
-  { id: "trail", label: "Trail" },
-  { id: "heat", label: "Heatmap" },
-  { id: "points", label: "Points" },
+  { id: "trail", label: "person.layer.trail" },
+  { id: "heat", label: "person.layer.heat" },
+  { id: "points", label: "person.layer.points" },
 ];
 const dayLabel = computed(() => {
   if (props.range === 1)
-    return isToday.value ? "Today" : props.day.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+    return isToday.value ? t("person.today") : props.day.toLocaleDateString(locale.value, { weekday: "long", day: "numeric", month: "long" });
   const from = new Date(props.day);
   from.setDate(from.getDate() - (props.range - 1));
-  const short = (d) => d.toLocaleDateString([], { day: "numeric", month: "short" });
-  return `${short(from)} – ${isToday.value ? "today" : short(props.day)}`;
+  const short = (d) => d.toLocaleDateString(locale.value, { day: "numeric", month: "short" });
+  return t("person.dateRange", { from: short(from), to: isToday.value ? t("person.todayInRange") : short(props.day) });
 });
 const daySummary = computed(() => {
-  const when = props.range === 1 ? "on this day" : `in these ${props.range} days`;
-  if (!props.trailCount) return `Nothing recorded ${when}.`;
-  const points = props.trailCount === 1 ? "1 point" : `${props.trailCount.toLocaleString()} points`;
-  if (props.layer === "heat") return `${points} ${when}. Brighter means more time spent there.`;
-  if (props.layer === "points") return `${points} ${when}. Hover a point for its time.`;
-  const stops = props.stopCount === 1 ? "1 stop" : `${props.stopCount} stops`;
-  return `${stops} on the map, drawn in magenta.`;
+  // Whole sentences per case so each language can word them its own way; {days} is 7 or 30
+  const oneDay = props.range === 1;
+  const params = { count: props.trailCount, days: props.range };
+  if (!props.trailCount) return oneDay ? t("person.summary.nothingDay") : t("person.summary.nothingRange", params);
+  if (props.layer === "heat") return oneDay ? t("person.summary.heatDay", params) : t("person.summary.heatRange", params);
+  if (props.layer === "points") return oneDay ? t("person.summary.pointsDay", params) : t("person.summary.pointsRange", params);
+  return t("person.summary.stops", { count: props.stopCount });
 });
 
 // Group switcher: the pill at the top of the map with its menu, plus one inline form/confirmation at a time
@@ -328,7 +326,7 @@ function inviteInto(id) {
 const Battery = (p) =>
   h("span", { class: ["batt", { warn: p.level <= 15 }] }, [
     h("span", { class: "batt__cell" }, [h("span", { class: "batt__fill", style: { width: `${p.level}%` } })]),
-    `${p.level}%`,
+    (p.level / 100).toLocaleString(locale.value, { style: "percent" }),
   ]);
 Battery.props = ["level"];
 

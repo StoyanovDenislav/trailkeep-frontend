@@ -9,7 +9,7 @@
       class="pointer"
       :class="{ 'pointer--driving': p.driving, 'pointer--selected': p.selected }"
       :style="{ left: `${p.x}px`, top: `${p.y}px` }"
-      :aria-label="`Show ${p.name}`"
+      :aria-label="t('map.showPerson', { name: p.name })"
       @click="$emit('select', p.key)"
     >
       <span class="pointer__arrow" :style="{ transform: `rotate(${p.angle}deg)` }" />
@@ -24,7 +24,8 @@ import L from "@/leaflet-global.js";
 import "leaflet.heat";
 import "leaflet/dist/leaflet.css";
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
-import { activityStatus, displayName, initials, personKey } from "@/status.js";
+import { activityStatus, displayName, escapeHtml, initials, personKey } from "@/status.js";
+import { locale, t } from "@/i18n.js";
 
 const props = defineProps({
   people: { type: Array, required: true },
@@ -43,6 +44,7 @@ let map;
 let markers = new Map();
 let trailLayer;
 let fittedOnce = false;
+let zoomControl;
 
 const CAR =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.5-5h13l2.5 5v4z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
@@ -54,7 +56,7 @@ function markerHtml(loc) {
   const driving = activityStatus(loc)?.kind === "driving";
   const selected = personKey(loc) === props.selectedKey;
   const cls = ["tk-marker", selected ? "tk-marker--selected" : driving ? "tk-marker--driving" : ""].join(" ");
-  return `<div class="${cls}" role="img" aria-label="${displayName(loc)}">${initials(loc)}${
+  return `<div class="${cls}" role="img" aria-label="${escapeHtml(displayName(loc))}">${escapeHtml(initials(loc))}${
     driving ? `<span class="tk-marker__badge">${CAR}</span>` : ""
   }</div>`;
 }
@@ -76,6 +78,12 @@ function syncMarkers() {
     markers.get(key).setZIndexOffset(key === props.selectedKey ? 1000 : 0);
   }
   for (const [key, m] of markers) if (!seen.has(key)) (m.remove(), markers.delete(key));
+}
+
+// Leaflet's zoom buttons, with titles in the current language (re-added when it changes)
+function addZoom() {
+  zoomControl?.remove();
+  zoomControl = L.control.zoom({ position: "topright", zoomInTitle: t("map.zoomIn"), zoomOutTitle: t("map.zoomOut") }).addTo(map);
 }
 
 function padding() {
@@ -117,11 +125,11 @@ function drawTrail() {
   // Stops of 5+ minutes: open circles
   for (const s of props.stops) {
     L.circleMarker([s.lat, s.lon], { radius: 9, color, weight: 3, fill: true, fillColor: css("--paper"), fillOpacity: 1 })
-      .bindTooltip(`Here ${fmt(s.arrive)}–${fmt(s.leave)}`)
+      .bindTooltip(escapeHtml(t("map.stopTooltip", { from: fmt(s.arrive), to: fmt(s.leave) })))
       .addTo(trailLayer);
   }
 }
-const fmt = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const fmt = (t) => new Date(t * 1000).toLocaleTimeString(locale.value, { hour: "2-digit", minute: "2-digit" });
 
 // Where they spend time: denser = hotter. Gradient stays in our palette (moving blue to overprint magenta).
 function drawHeat() {
@@ -138,7 +146,7 @@ function drawPoints() {
   const color = css("--overprint");
   for (const p of props.trail) {
     L.circleMarker([p.lat, p.lon], { renderer: pointsRenderer, radius: 4, color, weight: 1, fillColor: color, fillOpacity: 0.7 })
-      .bindTooltip(new Date(p.tst * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }))
+      .bindTooltip(escapeHtml(new Date(p.tst * 1000).toLocaleString(locale.value, { dateStyle: "medium", timeStyle: "short" })))
       .addTo(trailLayer);
   }
 }
@@ -182,7 +190,7 @@ onMounted(() => {
     maxZoom: 19,
     attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
-  L.control.zoom({ position: "topright" }).addTo(map);
+  addZoom();
   trailLayer = L.layerGroup().addTo(map);
   map.on("move zoom resize", updatePointers);
   map.on("click", () => emit("map-click"));
@@ -215,6 +223,10 @@ watch(
 );
 watch(() => [props.trail, props.stops, props.layer], drawTrail);
 watch(() => props.inset, updatePointers, { deep: true });
+watch(locale, () => {
+  addZoom();
+  drawTrail();
+});
 
 defineExpose({ showEveryone });
 </script>

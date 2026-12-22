@@ -1,12 +1,13 @@
 // First-visit tour of the map page: which steps to show and where the card goes. Pure, so it's tested.
+// title and body are message keys (src/locales/en.json).
 
 export const TOUR_STEPS = [
-  { target: ".panel", title: "Your people", body: "Everyone you share with, and what they're doing right now. Select someone to follow them and see their day." },
-  { target: ".pill", title: "Groups", body: "Choose which group shows on the map, start a new group, or leave one." },
-  { target: ".globe", title: "See everyone", body: "Zoom out so everyone fits on the map." },
-  { target: ".pointer", title: "People off the map", body: "Bubbles at the edge point to people outside the view. Select one to go to them." },
-  { target: ".invite", title: "Invite people", body: "Make a one-time link or QR code to bring someone into a group." },
-  { target: ".account", title: "You and your phones", body: "Set up a phone here: it shows a code that fills in the app for you. You can also sign out or replay this tour." },
+  { target: ".panel", title: "tour.people.title", body: "tour.people.body" },
+  { target: ".pill", title: "tour.groups.title", body: "tour.groups.body" },
+  { target: ".globe", title: "tour.everyone.title", body: "tour.everyone.body" },
+  { target: ".pointer", title: "tour.offMap.title", body: "tour.offMap.body" },
+  { target: ".invite", title: "tour.invite.title", body: "tour.invite.body" },
+  { target: ".account", title: "tour.account.title", body: "tour.account.body" },
 ];
 
 /** Keeps steps whose target is on screen. rects: target selector -> {left, top, width, height} or null. */

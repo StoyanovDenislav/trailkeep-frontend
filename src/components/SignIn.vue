@@ -12,32 +12,33 @@
     </section>
     <form v-else-if="changing" class="card" @submit.prevent="change">
       <h1 class="brand">Trailkeep</h1>
-      <h2 class="title">Choose your password</h2>
+      <h2 class="title">{{ t("signIn.choosePassword") }}</h2>
       <p class="lede">{{ changeMessage }}</p>
 
-      <label for="new-password">New password</label>
+      <label for="new-password">{{ t("signIn.newPassword") }}</label>
       <input id="new-password" ref="newField" v-model="newPassword" type="password" autocomplete="new-password" minlength="10" required />
-      <p class="hint">At least 10 characters. This is for signing in on the web; your phones keep their own passwords.</p>
+      <p class="hint">{{ t("signIn.newPasswordHint") }}</p>
 
-      <label for="confirm-password">Type it again</label>
+      <label for="confirm-password">{{ t("signIn.confirmPassword") }}</label>
       <input id="confirm-password" v-model="confirmPassword" type="password" autocomplete="new-password" required />
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button class="primary" type="submit" :disabled="busy">{{ busy ? "Saving…" : "Save and continue" }}</button>
-      <button class="secondary" type="button" @click="restart">Back</button>
+      <button class="primary" type="submit" :disabled="busy">{{ busy ? t("signIn.saving") : t("signIn.saveAndContinue") }}</button>
+      <button class="secondary" type="button" @click="restart">{{ t("common.back") }}</button>
     </form>
     <form v-else class="card" @submit.prevent="submit">
       <h1 class="brand">Trailkeep</h1>
-      <p class="lede">Sign in to see your people.</p>
+      <p class="lede">{{ t("signIn.lede") }}</p>
 
-      <label for="username">Username</label>
+      <label for="username">{{ t("common.username") }}</label>
       <input id="username" v-model="username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
 
-      <label for="password">Password</label>
+      <label for="password">{{ t("common.password") }}</label>
       <input id="password" v-model="password" type="password" autocomplete="current-password" required />
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button class="primary" type="submit" :disabled="busy">{{ busy ? "Signing in…" : "Sign in" }}</button>
+      <button class="primary" type="submit" :disabled="busy">{{ busy ? t("signIn.signingIn") : t("signIn.signIn") }}</button>
+      <LanguagePicker small class="lang" />
     </form>
   </main>
 </template>
@@ -46,6 +47,8 @@
 import { nextTick, ref } from "vue";
 import { SignInError, signIn } from "@/api.js";
 import TwoStep from "@/components/TwoStep.vue";
+import LanguagePicker from "@/components/LanguagePicker.vue";
+import { t } from "@/i18n.js";
 
 const emit = defineEmits(["signed-in"]);
 const username = ref("");
@@ -83,7 +86,7 @@ async function submit() {
 
 async function change() {
   error.value = "";
-  if (newPassword.value !== confirmPassword.value) return (error.value = "The two passwords don't match.");
+  if (newPassword.value !== confirmPassword.value) return (error.value = t("signIn.passwordsDontMatch"));
   busy.value = true;
   try {
     emit("signed-in", await signIn(username.value.trim(), password.value, "", newPassword.value));
@@ -182,5 +185,9 @@ input {
 }
 .primary:disabled {
   opacity: 0.6;
+}
+.lang {
+  margin-top: var(--space-4);
+  align-self: center;
 }
 </style>

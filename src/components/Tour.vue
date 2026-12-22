@@ -3,12 +3,12 @@
     <!-- The spotlight's huge shadow is the dimmed backdrop; clicks on it do nothing (no accidental skip) -->
     <div class="spot" :style="spotStyle" aria-hidden="true" />
     <section ref="card" class="card" :style="cardStyle">
-      <p class="count">{{ index + 1 }} of {{ steps.length }}</p>
-      <h2 id="tour-title" class="title">{{ step.title }}</h2>
-      <p id="tour-body" class="body">{{ step.body }}</p>
+      <p class="count">{{ t("tour.count", { current: index + 1, total: steps.length }) }}</p>
+      <h2 id="tour-title" class="title">{{ t(step.title) }}</h2>
+      <p id="tour-body" class="body">{{ t(step.body) }}</p>
       <div class="actions">
-        <button type="button" class="skip" @click="finish">Skip tour</button>
-        <button ref="nextButton" type="button" class="primary" @click="next">{{ index === steps.length - 1 ? "Done" : "Next" }}</button>
+        <button type="button" class="skip" @click="finish">{{ t("tour.skip") }}</button>
+        <button ref="nextButton" type="button" class="primary" @click="next">{{ index === steps.length - 1 ? t("common.done") : t("tour.next") }}</button>
       </div>
     </section>
   </div>
@@ -17,6 +17,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { TOUR_STEPS, cardPosition, visibleSteps } from "@/tour.js";
+import { t } from "@/i18n.js";
 
 const emit = defineEmits(["done"]);
 const steps = ref([]);

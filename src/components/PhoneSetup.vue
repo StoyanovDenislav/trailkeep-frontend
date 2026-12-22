@@ -1,16 +1,32 @@
 <template>
   <div class="phone-setup">
-    <p v-if="busy" class="body">Setting up {{ label }}…</p>
+    <p v-if="busy" class="body">{{ t("phone.settingUp", { phone: label }) }}</p>
     <p v-else-if="error" class="problem" role="alert">{{ error }}</p>
     <template v-else>
-      <p class="body">
-        Scan this with the phone's camera. It opens Trailkeep (or OwnTracks) with everything filled in; tap Import when
-        it asks. Install the app first if nothing happens.
+      <ol class="steps">
+        <li>{{ t("phone.step1") }}</li>
+        <li>
+          <T k="phone.step2">
+            <template #menu><strong>{{ t("phone.step2.menu") }}</strong></template>
+            <template #allow><strong>{{ t("phone.step2.allow") }}</strong></template>
+          </T>
+        </li>
+      </ol>
+      <p class="hint">
+        <T k="phone.cameraHint"><template #path><strong>{{ t("phone.cameraHint.path") }}</strong></template></T>
       </p>
-      <img class="qr" :src="qr" :alt="`Setup QR code for ${label}`" width="240" height="240" />
-      <a class="secondary" :href="link">Open on this phone</a>
-      <p class="hint">Reading this on the phone itself? Use the button instead of scanning.</p>
-      <p class="hint">This phone gets its own password; you never type it. You can remove it here if the phone is lost.</p>
+      <img class="qr" :src="qr" :alt="t('phone.qrAlt', { phone: label })" width="240" height="240" />
+      <a class="secondary" :href="link">{{ t("phone.openHere") }}</a>
+      <p class="hint">{{ t("phone.openHereHint") }}</p>
+      <details class="trouble">
+        <summary>{{ t("phone.trouble.title") }}</summary>
+        <ul>
+          <li v-for="[k, title] in TROUBLE" :key="k">
+            <T :k="k"><template #title><strong>{{ t(title) }}</strong></template></T>
+          </li>
+        </ul>
+      </details>
+      <p class="hint">{{ t("phone.ownPassword") }}</p>
     </template>
   </div>
 </template>
@@ -19,6 +35,15 @@
 import QRCode from "qrcode";
 import { onMounted, ref } from "vue";
 import { SignedOut, appSetupLinkFromConfig, createAppPassword } from "@/api.js";
+import { T, t } from "@/i18n.js";
+
+// [message, its bold lead-in]
+const TROUBLE = [
+  ["phone.trouble.disabled", "phone.trouble.disabled.title"],
+  ["phone.trouble.noOpen", "phone.trouble.noOpen.title"],
+  ["phone.trouble.nothing", "phone.trouble.nothing.title"],
+  ["phone.trouble.owntracks", "phone.trouble.owntracks.title"],
+];
 
 const props = defineProps({ label: { type: String, default: "Phone" } });
 const emit = defineEmits(["created", "signed-out"]);
@@ -56,6 +81,31 @@ onMounted(async () => {
 }
 .problem {
   font: 500 15px/20px var(--font-sans);
+}
+.steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font: 400 15px/22px var(--font-sans);
+}
+.trouble {
+  font: 400 14px/20px var(--font-sans);
+}
+.trouble summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.trouble ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 .hint {
   margin: 0;

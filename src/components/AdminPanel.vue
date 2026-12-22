@@ -1,40 +1,41 @@
 <template>
   <main class="admin">
     <header class="top">
-      <h1 class="brand">Trailkeep admin</h1>
+      <h1 class="brand">{{ t("admin.title") }}</h1>
       <span class="who">{{ me.name || me.username }}</span>
-      <button type="button" class="secondary" @click="leave">Sign out</button>
+      <LanguagePicker small />
+      <button type="button" class="secondary" @click="leave">{{ t("common.signOut") }}</button>
     </header>
 
     <p v-if="loadError" class="problem" role="alert">{{ loadError }}</p>
 
     <!-- People -->
     <section class="section" aria-labelledby="people-title">
-      <h2 id="people-title" class="title">People</h2>
-      <p v-if="loaded && !users.length" class="empty">No one here yet. Add a person below, or invite people to a group.</p>
+      <h2 id="people-title" class="title">{{ t("people.title") }}</h2>
+      <p v-if="loaded && !users.length" class="empty">{{ t("admin.noPeople") }}</p>
       <ul class="rows">
         <li v-for="u in users" :key="u.username" class="row">
           <div class="row__main">
             <span class="name">{{ u.name || u.username }}</span>
-            <span v-if="u.admin" class="tag">Admin</span>
+            <span v-if="u.admin" class="tag">{{ t("admin.adminTag") }}</span>
           </div>
           <dl class="facts">
             <div>
-              <dt>Username</dt>
+              <dt>{{ t("common.username") }}</dt>
               <dd>{{ u.username }}</dd>
             </div>
             <div>
-              <dt>Groups</dt>
-              <dd>{{ u.groups.map((g) => g.name).join(", ") || "None" }}</dd>
+              <dt>{{ t("admin.groups") }}</dt>
+              <dd>{{ list(u.groups.map((g) => g.name)) || t("admin.noGroups") }}</dd>
             </div>
             <div>
-              <dt>Last seen</dt>
-              <dd>{{ u.lastSeen == null ? "Never" : ago(u.lastSeen) }}</dd>
+              <dt>{{ t("admin.lastSeen") }}</dt>
+              <dd>{{ u.lastSeen == null ? t("admin.never") : ago(u.lastSeen) }}</dd>
             </div>
           </dl>
 
           <form v-if="open === `pw:${u.username}`" class="inline" @submit.prevent="resetPassword(u)">
-            <label :for="`pw-${u.username}`">New password for {{ u.name || u.username }}</label>
+            <label :for="`pw-${u.username}`">{{ t("admin.newPasswordFor", { name: u.name || u.username }) }}</label>
             <input
               :id="`pw-${u.username}`"
               v-model="draft"
@@ -44,52 +45,48 @@
               minlength="10"
               required
             />
-            <p class="hint">At least 10 characters. They'll choose their own the next time they sign in on the web. Their phones keep working.</p>
+            <p class="hint">{{ t("admin.newPasswordHint") }}</p>
             <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
             <div class="actions">
-              <button type="submit" class="primary" :disabled="busy">Change password</button>
-              <button type="button" class="secondary" @click="close">Cancel</button>
+              <button type="submit" class="primary" :disabled="busy">{{ t("admin.changePassword") }}</button>
+              <button type="button" class="secondary" @click="close">{{ t("common.cancel") }}</button>
             </div>
           </form>
 
           <div v-else-if="open === `del:${u.username}`" class="inline" role="group">
-            <p class="confirm">
-              Delete {{ u.name || u.username }} and all their location history? This can't be undone.
-            </p>
+            <p class="confirm">{{ t("admin.deletePersonConfirm", { name: u.name || u.username }) }}</p>
             <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
             <div class="actions">
-              <button type="button" class="secondary" :disabled="busy" @click="run(() => deleteUser(u.username))">Delete</button>
-              <button v-focus type="button" class="secondary" @click="close">Keep</button>
+              <button type="button" class="secondary" :disabled="busy" @click="run(() => deleteUser(u.username))">{{ t("common.delete") }}</button>
+              <button v-focus type="button" class="secondary" @click="close">{{ t("common.keep") }}</button>
             </div>
           </div>
 
           <div v-else-if="open === `2fa:${u.username}`" class="inline" role="group">
-            <p class="confirm">
-              Reset two-step sign-in for {{ u.name || u.username }}? They set it up again at their next sign-in.
-            </p>
+            <p class="confirm">{{ t("admin.resetTwoStepConfirm", { name: u.name || u.username }) }}</p>
             <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
             <div class="actions">
-              <button type="button" class="secondary" :disabled="busy" @click="resetSecondStep(u)">Reset</button>
-              <button v-focus type="button" class="secondary" @click="close">Keep</button>
+              <button type="button" class="secondary" :disabled="busy" @click="resetSecondStep(u)">{{ t("admin.reset") }}</button>
+              <button v-focus type="button" class="secondary" @click="close">{{ t("common.keep") }}</button>
             </div>
           </div>
 
           <div v-else class="actions">
-            <button type="button" class="secondary" @click="show(`pw:${u.username}`)">Reset password</button>
-            <button type="button" class="secondary" @click="show(`2fa:${u.username}`)">Reset two-step sign-in</button>
+            <button type="button" class="secondary" @click="show(`pw:${u.username}`)">{{ t("admin.resetPassword") }}</button>
+            <button type="button" class="secondary" @click="show(`2fa:${u.username}`)">{{ t("admin.resetTwoStep") }}</button>
             <button v-if="u.username !== me.username" type="button" class="secondary" @click="show(`del:${u.username}`)">
-              Delete {{ u.name || u.username }}
+              {{ t("admin.deletePerson", { name: u.name || u.username }) }}
             </button>
-            <p v-if="changed?.username === u.username" class="done" role="status">{{ changed.text }}</p>
+            <p v-if="changed?.username === u.username" class="done" role="status">{{ t(changed.text) }}</p>
           </div>
         </li>
       </ul>
 
       <form class="add" @submit.prevent="addPerson">
-        <h3 class="subtitle">Add person</h3>
-        <label for="new-name">Name</label>
+        <h3 class="subtitle">{{ t("admin.addPerson") }}</h3>
+        <label for="new-name">{{ t("admin.name") }}</label>
         <input id="new-name" v-model="person.name" autocomplete="off" required @input="suggestUsername" />
-        <label for="new-username">Username</label>
+        <label for="new-username">{{ t("common.username") }}</label>
         <input
           id="new-username"
           v-model="person.username"
@@ -100,77 +97,77 @@
           required
           @input="usernameEdited = true"
         />
-        <p class="hint">Lowercase letters, numbers and dashes.</p>
-        <label for="new-password">Password</label>
+        <p class="hint">{{ t("admin.usernameHint") }}</p>
+        <label for="new-password">{{ t("common.password") }}</label>
         <input id="new-password" v-model="person.password" type="password" autocomplete="new-password" minlength="10" required />
-        <p class="hint">At least 10 characters. Give it to them in person; they'll choose their own the first time they sign in.</p>
+        <p class="hint">{{ t("admin.passwordHint") }}</p>
         <p v-if="errorAt === 'add-person'" class="problem" role="alert">{{ error }}</p>
-        <button type="submit" class="primary" :disabled="busy">Add person</button>
+        <button type="submit" class="primary" :disabled="busy">{{ t("admin.addPerson") }}</button>
       </form>
     </section>
 
     <!-- Groups -->
     <section class="section" aria-labelledby="groups-title">
-      <h2 id="groups-title" class="title">Groups</h2>
-      <p v-if="loaded && !groups.length" class="empty">No groups yet. Create one, then invite people to it.</p>
+      <h2 id="groups-title" class="title">{{ t("admin.groups") }}</h2>
+      <p v-if="loaded && !groups.length" class="empty">{{ t("admin.noGroupsYet") }}</p>
       <ul class="rows">
         <li v-for="g in groups" :key="g.id" class="row">
           <span class="name">{{ g.name }}</span>
-          <p v-if="!g.members.length" class="empty empty--inline">No one in this group yet. Add someone or invite them.</p>
+          <p v-if="!g.members.length" class="empty empty--inline">{{ t("admin.emptyGroup") }}</p>
           <ul class="members">
             <li v-for="m in g.members" :key="m.username" class="member">
               <template v-if="open === `rm:${g.id}:${m.username}`">
-                <p class="confirm">Remove {{ m.name || m.username }} from {{ g.name }}? Their account stays.</p>
+                <p class="confirm">{{ t("admin.removeMemberConfirm", { name: m.name || m.username, group: g.name }) }}</p>
                 <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
                 <div class="actions">
                   <button type="button" class="secondary" :disabled="busy" @click="run(() => removeMember(g.id, m.username))">
-                    Remove
+                    {{ t("common.remove") }}
                   </button>
-                  <button v-focus type="button" class="secondary" @click="close">Keep</button>
+                  <button v-focus type="button" class="secondary" @click="close">{{ t("common.keep") }}</button>
                 </div>
               </template>
               <template v-else>
                 <span>{{ m.name || m.username }}</span>
-                <button type="button" class="secondary" @click="show(`rm:${g.id}:${m.username}`)">Remove</button>
+                <button type="button" class="secondary" @click="show(`rm:${g.id}:${m.username}`)">{{ t("common.remove") }}</button>
               </template>
             </li>
           </ul>
 
           <form v-if="open === `add:${g.id}`" class="inline" @submit.prevent="run(() => addMember(g.id, draft))">
-            <label :for="`add-${g.id}`">Add to {{ g.name }}</label>
+            <label :for="`add-${g.id}`">{{ t("admin.addTo", { group: g.name }) }}</label>
             <select :id="`add-${g.id}`" v-model="draft" v-focus required>
               <option v-for="u in addableTo(g, users)" :key="u.username" :value="u.username">{{ u.name || u.username }}</option>
             </select>
             <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
             <div class="actions">
-              <button type="submit" class="primary" :disabled="busy">Add</button>
-              <button type="button" class="secondary" @click="close">Cancel</button>
+              <button type="submit" class="primary" :disabled="busy">{{ t("admin.add") }}</button>
+              <button type="button" class="secondary" @click="close">{{ t("common.cancel") }}</button>
             </div>
           </form>
 
           <div v-else-if="open === `delgroup:${g.id}`" class="inline" role="group">
-            <p class="confirm">Delete {{ g.name }}? Its members keep their accounts but stop sharing through this group.</p>
+            <p class="confirm">{{ t("admin.deleteGroupConfirm", { group: g.name }) }}</p>
             <p v-if="errorAt === open" class="problem" role="alert">{{ error }}</p>
             <div class="actions">
-              <button type="button" class="secondary" :disabled="busy" @click="run(() => deleteGroup(g.id))">Delete</button>
-              <button v-focus type="button" class="secondary" @click="close">Keep</button>
+              <button type="button" class="secondary" :disabled="busy" @click="run(() => deleteGroup(g.id))">{{ t("common.delete") }}</button>
+              <button v-focus type="button" class="secondary" @click="close">{{ t("common.keep") }}</button>
             </div>
           </div>
 
           <div v-else class="actions">
-            <button v-if="addableTo(g, users).length" type="button" class="secondary" @click="showAdd(g)">Add to group</button>
-            <button type="button" class="primary" @click="inviteTo = g.id">Invite to this group</button>
-            <button type="button" class="secondary" @click="show(`delgroup:${g.id}`)">Delete group</button>
+            <button v-if="addableTo(g, users).length" type="button" class="secondary" @click="showAdd(g)">{{ t("admin.addToGroup") }}</button>
+            <button type="button" class="primary" @click="inviteTo = g.id">{{ t("admin.inviteToGroup") }}</button>
+            <button type="button" class="secondary" @click="show(`delgroup:${g.id}`)">{{ t("admin.deleteGroup") }}</button>
           </div>
         </li>
       </ul>
 
       <form class="add" @submit.prevent="addGroup">
-        <h3 class="subtitle">New group</h3>
-        <label for="new-group">Name</label>
+        <h3 class="subtitle">{{ t("admin.newGroup") }}</h3>
+        <label for="new-group">{{ t("admin.name") }}</label>
         <input id="new-group" v-model="groupName" autocomplete="off" required />
         <p v-if="errorAt === 'add-group'" class="problem" role="alert">{{ error }}</p>
-        <button type="submit" class="primary" :disabled="busy">Create group</button>
+        <button type="submit" class="primary" :disabled="busy">{{ t("groups.create") }}</button>
       </form>
     </section>
 
@@ -203,9 +200,12 @@ import {
 } from "@/api.js";
 import { addableTo, usernameFrom } from "@/admin.js";
 import { ago } from "@/status.js";
+import LanguagePicker from "@/components/LanguagePicker.vue";
+import { locale, t } from "@/i18n.js";
 
 defineProps({ me: { type: Object, required: true } });
 const emit = defineEmits(["signed-out"]);
+const list = (names) => new Intl.ListFormat(locale.value, { type: "unit" }).format(names);
 
 const users = ref([]);
 const groups = ref([]);
@@ -217,7 +217,7 @@ const draft = ref(""); // the open inline form's value (new password, person to 
 const busy = ref(false);
 const error = ref("");
 const errorAt = ref(null);
-const changed = ref(null); // { username, text } after a reset that worked
+const changed = ref(null); // { username, text: message key } after a reset that worked
 const inviteTo = ref(null);
 const person = reactive({ name: "", username: "", password: "" });
 const groupName = ref("");
@@ -273,11 +273,11 @@ async function run(change, at = open.value) {
 }
 
 async function resetPassword(u) {
-  if (await run(() => setUserPassword(u.username, draft.value))) changed.value = { username: u.username, text: "Password set. They'll choose a new one at sign-in." };
+  if (await run(() => setUserPassword(u.username, draft.value))) changed.value = { username: u.username, text: "admin.passwordSet" };
 }
 
 async function resetSecondStep(u) {
-  if (await run(() => resetTwoStep(u.username))) changed.value = { username: u.username, text: "Two-step sign-in reset" };
+  if (await run(() => resetTwoStep(u.username))) changed.value = { username: u.username, text: "admin.twoStepReset" };
 }
 
 function suggestUsername() {

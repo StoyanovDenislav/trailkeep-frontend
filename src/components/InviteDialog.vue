@@ -1,21 +1,18 @@
 <template>
   <div class="scrim" @click.self="$emit('close')">
     <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-      <h2 id="invite-title" class="title">Invite someone</h2>
-      <p v-if="busy" class="body">Making an invite…</p>
+      <h2 id="invite-title" class="title">{{ t("invite.title") }}</h2>
+      <p v-if="busy" class="body">{{ t("invite.making") }}</p>
       <p v-else-if="error" class="body" role="alert">{{ error }}</p>
       <template v-else>
-        <p class="body">
-          They scan this with their phone camera, choose a name and password, and the app sets itself up. Works once,
-          for {{ daysLeft }} days.
-        </p>
-        <img class="qr" :src="qr" alt="Invite QR code" width="240" height="240" />
+        <p class="body">{{ t("invite.body", { count: daysLeft }) }}</p>
+        <img class="qr" :src="qr" :alt="t('invite.qrAlt')" width="240" height="240" />
         <div class="link">
           <input id="invite-link" :value="url" readonly @focus="$event.target.select()" />
-          <button type="button" class="secondary" @click="copy">{{ copied ? "Copied" : "Copy link" }}</button>
+          <button type="button" class="secondary" @click="copy">{{ copied ? t("common.copied") : t("invite.copyLink") }}</button>
         </div>
       </template>
-      <button type="button" class="primary" @click="$emit('close')">Done</button>
+      <button type="button" class="primary" @click="$emit('close')">{{ t("common.done") }}</button>
     </section>
   </div>
 </template>
@@ -24,6 +21,7 @@
 import QRCode from "qrcode";
 import { computed, onMounted, ref } from "vue";
 import { createInvite } from "@/api.js";
+import { t } from "@/i18n.js";
 
 const props = defineProps({
   groupId: { type: [Number, String], default: null },
