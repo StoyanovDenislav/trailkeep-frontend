@@ -84,6 +84,9 @@
   "status.stopped": "Kyrr",
   "status.at": "Á staðnum {place}",
   "status.lastSeen": "Síðast séð {ago}",
+  "sos.title": "SOS: {name} þarf hjálp",
+  "sos.titleCrash": "SOS: {name} gæti hafa lent í árekstri",
+  "sos.titleFall": "SOS: {name} gæti hafa dottið",
 
   "time.now": "Núna",
   "time.minutesAgo": {

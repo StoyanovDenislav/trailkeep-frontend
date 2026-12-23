@@ -84,6 +84,9 @@
   "status.stopped": "Står stille",
   "status.at": "På {place}",
   "status.lastSeen": "Sist sett {ago}",
+  "sos.title": "SOS: {name} trenger hjelp",
+  "sos.titleCrash": "SOS: {name} kan ha vært i en kollisjon",
+  "sos.titleFall": "SOS: {name} kan ha falt",
 
   "time.now": "Nå",
   "time.minutesAgo": {

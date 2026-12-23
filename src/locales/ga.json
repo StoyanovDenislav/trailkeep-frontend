@@ -87,6 +87,9 @@
   "status.stopped": "Stoptha",
   "status.at": "Ag {place}",
   "status.lastSeen": "Feicthe go deireanach {ago}",
+  "sos.title": "SOS: tá cabhair ag teastáil ó {name}",
+  "sos.titleCrash": "SOS: b'fhéidir go raibh {name} i dtuairt",
+  "sos.titleFall": "SOS: b'fhéidir gur thit {name}",
 
   "time.now": "Anois",
   "time.minutesAgo": {

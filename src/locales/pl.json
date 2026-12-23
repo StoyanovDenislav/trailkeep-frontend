@@ -86,6 +86,9 @@
   "status.stopped": "Stoi",
   "status.at": "W miejscu {place}",
   "status.lastSeen": "Ostatnio widziano {ago}",
+  "sos.title": "SOS: {name} potrzebuje pomocy",
+  "sos.titleCrash": "SOS: {name} – możliwy wypadek",
+  "sos.titleFall": "SOS: {name} – możliwy upadek",
 
   "time.now": "Teraz",
   "time.minutesAgo": {

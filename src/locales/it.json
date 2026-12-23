@@ -78,6 +78,9 @@
   "status.stopped": "Fermo",
   "status.at": "A {place}",
   "status.lastSeen": "Visto: {ago}",
+  "sos.title": "SOS: {name} ha bisogno di aiuto",
+  "sos.titleCrash": "SOS: {name} potrebbe aver avuto un incidente",
+  "sos.titleFall": "SOS: {name} potrebbe essere caduto",
   "time.now": "Ora",
   "time.minutesAgo": {
     "one": "{count} min fa",

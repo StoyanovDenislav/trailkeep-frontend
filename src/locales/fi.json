@@ -84,6 +84,9 @@
   "status.stopped": "Pysähtynyt",
   "status.at": "Paikassa {place}",
   "status.lastSeen": "Nähty viimeksi {ago}",
+  "sos.title": "SOS: {name} tarvitsee apua",
+  "sos.titleCrash": "SOS: {name} on ehkä ollut törmäyksessä",
+  "sos.titleFall": "SOS: {name} on ehkä kaatunut",
 
   "time.now": "Nyt",
   "time.minutesAgo": {

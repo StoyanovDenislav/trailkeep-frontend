@@ -77,6 +77,9 @@
   "status.stopped": "Staat stil",
   "status.at": "Bij {place}",
   "status.lastSeen": "Laatst gezien: {ago}",
+  "sos.title": "SOS: {name} heeft hulp nodig",
+  "sos.titleCrash": "SOS: {name} heeft mogelijk een ongeluk gehad",
+  "sos.titleFall": "SOS: {name} is mogelijk gevallen",
   "time.now": "Nu",
   "time.minutesAgo": {
     "one": "{count} min geleden",

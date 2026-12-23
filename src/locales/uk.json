@@ -86,6 +86,9 @@
   "status.stopped": "Стоїть",
   "status.at": "На місці: {place}",
   "status.lastSeen": "Остання активність: {ago}",
+  "sos.title": "SOS: {name} потрібна допомога",
+  "sos.titleCrash": "SOS: {name}, можливо, потрапив(-ла) в аварію",
+  "sos.titleFall": "SOS: {name}, можливо, впав(-ла)",
 
   "time.now": "Зараз",
   "time.minutesAgo": {

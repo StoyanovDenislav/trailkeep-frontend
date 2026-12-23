@@ -55,7 +55,7 @@ const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)")
 function markerHtml(loc) {
   const driving = activityStatus(loc)?.kind === "driving";
   const selected = personKey(loc) === props.selectedKey;
-  const cls = ["tk-marker", selected ? "tk-marker--selected" : driving ? "tk-marker--driving" : ""].join(" ");
+  const cls = ["tk-marker", loc.sos ? "tk-marker--sos" : selected ? "tk-marker--selected" : driving ? "tk-marker--driving" : ""].join(" ");
   return `<div class="${cls}" role="img" aria-label="${escapeHtml(displayName(loc))}">${escapeHtml(initials(loc))}${
     driving ? `<span class="tk-marker__badge">${CAR}</span>` : ""
   }</div>`;
@@ -75,7 +75,7 @@ function syncMarkers() {
       m.addTo(map);
       markers.set(key, m);
     }
-    markers.get(key).setZIndexOffset(key === props.selectedKey ? 1000 : 0);
+    markers.get(key).setZIndexOffset(loc.sos ? 2000 : key === props.selectedKey ? 1000 : 0); // SOS is never hidden under others
   }
   for (const [key, m] of markers) if (!seen.has(key)) (m.remove(), markers.delete(key));
 }

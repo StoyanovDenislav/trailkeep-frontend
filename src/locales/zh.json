@@ -83,6 +83,9 @@
   "status.stopped": "已停下",
   "status.at": "在{place}",
   "status.lastSeen": "上次出现：{ago}",
+  "sos.title": "SOS：{name} 需要帮助",
+  "sos.titleCrash": "SOS：{name} 可能遭遇了车祸",
+  "sos.titleFall": "SOS：{name} 可能摔倒了",
 
   "time.now": "刚刚",
   "time.minutesAgo": {

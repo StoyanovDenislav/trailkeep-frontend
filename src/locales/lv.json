@@ -85,6 +85,9 @@
   "status.stopped": "Stāv",
   "status.at": "Vietā: {place}",
   "status.lastSeen": "Pēdējoreiz: {ago}",
+  "sos.title": "SOS: {name} lūdz palīdzību",
+  "sos.titleCrash": "SOS: {name}, iespējams, cieta avārijā",
+  "sos.titleFall": "SOS: {name}, iespējams, nokrita",
 
   "time.now": "Tagad",
   "time.minutesAgo": {

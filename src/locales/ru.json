@@ -79,6 +79,9 @@
   "status.stopped": "Стоит на месте",
   "status.at": "Место: {place}",
   "status.lastSeen": "Последний раз: {ago}",
+  "sos.title": "SOS: {name} нужна помощь",
+  "sos.titleCrash": "SOS: {name}, возможно, попал(а) в аварию",
+  "sos.titleFall": "SOS: {name}, возможно, упал(а)",
   "time.now": "Сейчас",
   "time.minutesAgo": {
     "one": "{count} мин назад",

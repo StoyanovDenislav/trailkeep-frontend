@@ -84,6 +84,9 @@
   "status.stopped": "Duruyor",
   "status.at": "Konum: {place}",
   "status.lastSeen": "Son görülme: {ago}",
+  "sos.title": "SOS: {name} yardıma ihtiyaç duyuyor",
+  "sos.titleCrash": "SOS: {name} kaza geçirmiş olabilir",
+  "sos.titleFall": "SOS: {name} düşmüş olabilir",
 
   "time.now": "Şimdi",
   "time.minutesAgo": {

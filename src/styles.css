@@ -100,6 +100,22 @@ button {
 .tk-marker--selected {
   box-shadow: 0 0 0 3px var(--overprint), var(--float);
 }
+.tk-marker--sos {
+  background: var(--alert);
+  color: var(--paper);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--alert), var(--float);
+  animation: tk-sos-pulse 1.2s ease-in-out infinite;
+}
+@keyframes tk-sos-pulse {
+  50% {
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 12px transparent, var(--float);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-marker--sos {
+    animation: none;
+  }
+}
 .tk-marker__badge {
   position: absolute;
   right: -6px;

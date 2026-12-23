@@ -78,6 +78,9 @@
   "status.stopped": "À l'arrêt",
   "status.at": "À {place}",
   "status.lastSeen": "Vu : {ago}",
+  "sos.title": "SOS : {name} a besoin d'aide",
+  "sos.titleCrash": "SOS : {name} a peut-être eu un accident",
+  "sos.titleFall": "SOS : {name} est peut-être tombé",
   "time.now": "Maintenant",
   "time.minutesAgo": {
     "one": "il y a {count} min",

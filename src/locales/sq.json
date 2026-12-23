@@ -84,6 +84,9 @@
   "status.stopped": "Në ndalesë",
   "status.at": "Te {place}",
   "status.lastSeen": "Parë së fundi: {ago}",
+  "sos.title": "SOS: {name} ka nevojë për ndihmë",
+  "sos.titleCrash": "SOS: {name} mund të ketë pësuar një përplasje",
+  "sos.titleFall": "SOS: {name} mund të ketë rënë",
 
   "time.now": "Tani",
   "time.minutesAgo": {

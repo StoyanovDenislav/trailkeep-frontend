@@ -83,6 +83,9 @@
   "status.stopped": "停止中",
   "status.at": "{place} にいます",
   "status.lastSeen": "最終確認 {ago}",
+  "sos.title": "SOS: {name} さんが助けを求めています",
+  "sos.titleCrash": "SOS: {name} さんが衝突事故に遭った可能性があります",
+  "sos.titleFall": "SOS: {name} さんが転倒した可能性があります",
 
   "time.now": "たった今",
   "time.minutesAgo": {

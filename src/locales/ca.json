@@ -85,6 +85,9 @@
   "status.stopped": "Aturat",
   "status.at": "A {place}",
   "status.lastSeen": "Vist per última vegada {ago}",
+  "sos.title": "SOS: {name} necessita ajuda",
+  "sos.titleCrash": "SOS: {name} pot haver tingut un accident",
+  "sos.titleFall": "SOS: {name} pot haver caigut",
 
   "time.now": "Ara",
   "time.minutesAgo": {

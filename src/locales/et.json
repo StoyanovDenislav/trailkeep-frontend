@@ -84,6 +84,9 @@
   "status.stopped": "Peatunud",
   "status.at": "Asukohas {place}",
   "status.lastSeen": "Viimati nähtud {ago}",
+  "sos.title": "SOS: {name} vajab abi",
+  "sos.titleCrash": "SOS: {name} võis sattuda õnnetusse",
+  "sos.titleFall": "SOS: {name} võis kukkuda",
 
   "time.now": "Praegu",
   "time.minutesAgo": {

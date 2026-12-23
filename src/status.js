@@ -34,8 +34,9 @@ export function ago(tst, now = Date.now() / 1000, inline = false) {
   return t("time.daysAgo", { count: Math.floor(s / 86400) });
 }
 
-/** The line under a name: activity if fresh, else place, else "Last seen …". */
+/** The line under a name: SOS first, then activity if fresh, else place, else "Last seen …". */
 export function statusLine(loc, now = Date.now() / 1000) {
+  if (loc.sos) return { text: t("sos.status"), kind: "sos", stale: false };
   const a = activityStatus(loc, now);
   if (a) return { ...a, stale: false };
   const stale = now - loc.tst >= STALE_SECONDS;
@@ -56,6 +57,10 @@ export function initials(loc) {
 }
 
 export const displayName = (loc) => loc.name || loc.username;
+
+/** "SOS: Anna needs help" (or may have fallen / been in a crash), the same sentences as the phone's alarm. */
+export const sosTitle = (loc) =>
+  t({ crash: "sos.titleCrash", fall: "sos.titleFall" }[loc.sosReason] || "sos.title", { name: displayName(loc) });
 
 /** For text inside HTML strings handed to Leaflet (divIcon html, tooltips set innerHTML): names are user-controlled. */
 export const escapeHtml = (s) =>

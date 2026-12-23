@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { activityStatus, ago, initials, statusLine } from "@/status.js";
+import { activityStatus, ago, initials, sosTitle, statusLine } from "@/status.js";
 import { findStops } from "@/trail.js";
 
 const now = 1_000_000;
 
 describe("status lines", () => {
+  it("puts SOS before everything, even on an old report", () => {
+    const sos = statusLine({ act: "vehicle", vel: 80, tst: now - 7200, sos: true }, now);
+    expect(sos).toMatchObject({ text: "SOS", kind: "sos", stale: false });
+    expect(sosTitle({ name: "Anna", sos: true, sosReason: "fall" })).toBe("SOS: Anna may have fallen");
+    expect(sosTitle({ username: "sam", sos: true, sosReason: "crash" })).toBe("SOS: sam may have been in a crash");
+    expect(sosTitle({ name: "Mila", sos: true })).toBe("SOS: Mila needs help");
+  });
+
   it("words activities like the design system", () => {
     expect(activityStatus({ act: "vehicle", vel: 54.4, tst: now }, now).text).toBe("Driving at 54 km/h");
     expect(activityStatus({ act: "cycling", vel: 18, tst: now }, now).text).toBe("Cycling at 18 km/h");

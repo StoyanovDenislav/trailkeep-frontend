@@ -86,6 +86,9 @@
   "status.stopped": "Miruje",
   "status.at": "Na lokaciji {place}",
   "status.lastSeen": "Nazadnje {ago}",
+  "sos.title": "SOS: {name} potrebuje pomoč",
+  "sos.titleCrash": "SOS: {name} – morda nesreča",
+  "sos.titleFall": "SOS: {name} – morda padec",
 
   "time.now": "Zdaj",
   "time.minutesAgo": {

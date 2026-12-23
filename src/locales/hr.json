@@ -85,6 +85,9 @@
   "status.stopped": "Stoji",
   "status.at": "Mjesto: {place}",
   "status.lastSeen": "Zadnji put: {ago}",
+  "sos.title": "SOS: {name} treba pomoć",
+  "sos.titleCrash": "SOS: {name} – mogući sudar",
+  "sos.titleFall": "SOS: {name} – mogući pad",
 
   "time.now": "Sada",
   "time.minutesAgo": {

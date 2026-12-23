@@ -84,6 +84,9 @@
   "status.stopped": "Geldirik",
   "status.at": "Hemen: {place}",
   "status.lastSeen": "Azkenekoz ikusia: {ago}",
+  "sos.title": "SOS: {name}(e)k laguntza behar du",
+  "sos.titleCrash": "SOS: baliteke {name}(e)k istripu bat izan izana",
+  "sos.titleFall": "SOS: baliteke {name} erori izana",
 
   "time.now": "Orain",
   "time.minutesAgo": {

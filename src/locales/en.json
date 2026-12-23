@@ -84,6 +84,11 @@
   "status.stopped": "Stopped",
   "status.at": "At {place}",
   "status.lastSeen": "Last seen {ago}",
+  "sos.status": "SOS",
+  "sos.title": "SOS: {name} needs help",
+  "sos.titleCrash": "SOS: {name} may have been in a crash",
+  "sos.titleFall": "SOS: {name} may have fallen",
+  "sos.show": "Show on map",
   "time.now": "Now",
   "time.minutesAgo": {
     "one": "{count} min ago",

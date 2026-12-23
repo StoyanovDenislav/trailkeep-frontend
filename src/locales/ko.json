@@ -83,6 +83,9 @@
   "status.stopped": "멈춤",
   "status.at": "{place}에 있음",
   "status.lastSeen": "마지막 확인 {ago}",
+  "sos.title": "SOS: {name} 님이 도움이 필요합니다",
+  "sos.titleCrash": "SOS: {name} 님이 충돌 사고를 당했을 수 있습니다",
+  "sos.titleFall": "SOS: {name} 님이 넘어졌을 수 있습니다",
 
   "time.now": "방금",
   "time.minutesAgo": {

@@ -49,6 +49,16 @@
   <Tour v-if="touring" @done="endTour" />
   <InviteDialog v-if="inviteTo !== undefined" :group-id="inviteTo" @close="inviteTo = undefined" />
   <p v-if="error" class="error" role="alert">{{ t(error) }}</p>
+  <!-- SOS from anyone in my groups, whatever group is shown: never filtered away -->
+  <div v-if="sosPeople.length" class="sos-banner" role="alert">
+    <div v-for="p in sosPeople" :key="personKey(p)" class="sos-banner__row">
+      <p class="sos-banner__text">
+        <strong>{{ sosTitle(p) }}</strong>
+        <span v-if="p.sosSince">{{ ago(p.sosSince) }}</span>
+      </p>
+      <button type="button" class="sos-banner__show" @click="showSos(p)">{{ t("sos.show") }}</button>
+    </div>
+  </div>
   </template>
 </template>
 
@@ -65,7 +75,7 @@ import AccountDialog from "@/components/AccountDialog.vue";
 import Tour from "@/components/Tour.vue";
 import { SignedOut, getMe, getMyGroups, getPeople, getTrail, watchLocations } from "@/api.js";
 import { existingGroup, inGroup, loadChoice, saveChoice } from "@/groups.js";
-import { personKey } from "@/status.js";
+import { ago, personKey, sosTitle } from "@/status.js";
 import { findStops } from "@/trail.js";
 import { t } from "@/i18n.js";
 
@@ -116,7 +126,16 @@ let stopWatching = null;
 // Most recent first, like Life360
 // The group switcher narrows both the list and the map
 const visiblePeople = computed(() => inGroup(people.value, groups.value, groupId.value));
-const sortedPeople = computed(() => [...visiblePeople.value].sort((a, b) => b.tst - a.tst));
+const sortedPeople = computed(() => [...visiblePeople.value].sort((a, b) => !!b.sos - !!a.sos || b.tst - a.tst)); // SOS on top
+// One entry per person in SOS, even with several phones
+const sosPeople = computed(() => people.value.filter((p, i, all) => p.sos && all.findIndex((q) => q.sos && q.username === p.username) === i));
+const pageTitle = document.title;
+watch(sosPeople, (list) => (document.title = list.length ? `${sosTitle(list[0])} – ${pageTitle}` : pageTitle));
+
+function showSos(p) {
+  if (!visiblePeople.value.includes(p)) chooseGroup(null); // they're in another group than the one shown
+  nextTick(() => select(personKey(p)));
+}
 const stops = computed(() => findStops(trail.value));
 
 function startOfDay(d) {
@@ -274,6 +293,58 @@ onMounted(async () => {
 }
 .globe {
   order: 1; /* after the teleported group pill */
+}
+
+.sos-banner {
+  position: absolute;
+  z-index: 800;
+  top: calc(var(--space-4) + 44px + var(--space-2)); /* under the group pill, which stays usable */
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 2 * 16px));
+  display: grid;
+  gap: var(--space-2);
+}
+@media (min-width: 900px) {
+  .sos-banner {
+    left: calc(360px + var(--space-4) * 2);
+    transform: none;
+    width: min(560px, calc(100% - 360px - var(--space-4) * 3 - 56px));
+  }
+}
+.sos-banner__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--alert);
+  color: var(--paper);
+  box-shadow: var(--float);
+}
+.sos-banner__text {
+  flex: 1 1 200px;
+  margin: 0;
+  display: grid;
+  font: 500 15px/20px var(--font-sans);
+}
+.sos-banner__text strong {
+  font: 700 17px/22px var(--font-condensed);
+}
+.sos-banner__show {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--alert);
+  font: 700 15px/20px var(--font-sans);
+  cursor: pointer;
+}
+.sos-banner__show:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
 }
 
 .error {

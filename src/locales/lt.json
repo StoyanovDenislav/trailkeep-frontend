@@ -86,6 +86,9 @@
   "status.stopped": "Stovi",
   "status.at": "Vietoje: {place}",
   "status.lastSeen": "Paskutinį kartą: {ago}",
+  "sos.title": "SOS: {name} prašo pagalbos",
+  "sos.titleCrash": "SOS: {name} galbūt pateko į avariją",
+  "sos.titleFall": "SOS: {name} galbūt nukrito",
 
   "time.now": "Dabar",
   "time.minutesAgo": {

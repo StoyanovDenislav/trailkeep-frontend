@@ -84,6 +84,9 @@
   "status.stopped": "Áll",
   "status.at": "Itt: {place}",
   "status.lastSeen": "Utoljára látva: {ago}",
+  "sos.title": "SOS: {name} segítségre szorul",
+  "sos.titleCrash": "SOS: {name} talán balesetet szenvedett",
+  "sos.titleFall": "SOS: {name} talán elesett",
 
   "time.now": "Most",
   "time.minutesAgo": {

@@ -84,6 +84,9 @@
   "status.stopped": "Спря",
   "status.at": "На място: {place}",
   "status.lastSeen": "Последна активност: {ago}",
+  "sos.title": "SOS: {name} има нужда от помощ",
+  "sos.titleCrash": "SOS: {name} може да е претърпял(а) катастрофа",
+  "sos.titleFall": "SOS: {name} може да е паднал(а)",
 
   "time.now": "Сега",
   "time.minutesAgo": {

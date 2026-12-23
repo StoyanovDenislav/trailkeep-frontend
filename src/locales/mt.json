@@ -87,6 +87,9 @@
   "status.stopped": "Wieqaf",
   "status.at": "F'{place}",
   "status.lastSeen": "Deher l-aħħar {ago}",
+  "sos.title": "SOS mingħand {name}: hemm bżonn l-għajnuna",
+  "sos.titleCrash": "SOS mingħand {name}: possibbli ħabta",
+  "sos.titleFall": "SOS mingħand {name}: possibbli waqgħa",
 
   "time.now": "Issa",
   "time.minutesAgo": {

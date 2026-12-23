@@ -85,6 +85,9 @@
   "status.stopped": "Detido",
   "status.at": "En {place}",
   "status.lastSeen": "Visto por última vez {ago}",
+  "sos.title": "SOS: {name} precisa axuda",
+  "sos.titleCrash": "SOS: {name} puido ter un accidente",
+  "sos.titleFall": "SOS: {name} puido caer",
 
   "time.now": "Agora",
   "time.minutesAgo": {

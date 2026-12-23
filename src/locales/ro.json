@@ -85,6 +85,9 @@
   "status.stopped": "Oprit",
   "status.at": "La {place}",
   "status.lastSeen": "Văzut ultima dată: {ago}",
+  "sos.title": "SOS: {name} are nevoie de ajutor",
+  "sos.titleCrash": "SOS: {name} poate a avut un accident",
+  "sos.titleFall": "SOS: {name} poate a căzut",
 
   "time.now": "Acum",
   "time.minutesAgo": {

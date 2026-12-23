@@ -84,6 +84,9 @@
   "status.stopped": "Σε στάση",
   "status.at": "Στο σημείο {place}",
   "status.lastSeen": "Τελευταία φορά: {ago}",
+  "sos.title": "SOS: ο/η {name} χρειάζεται βοήθεια",
+  "sos.titleCrash": "SOS: ο/η {name} ίσως είχε σύγκρουση",
+  "sos.titleFall": "SOS: ο/η {name} ίσως έπεσε",
 
   "time.now": "Τώρα",
   "time.minutesAgo": {

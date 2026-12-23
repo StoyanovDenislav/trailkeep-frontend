@@ -77,6 +77,9 @@
   "status.stopped": "Стои",
   "status.at": "Место: {place}",
   "status.lastSeen": "Последно: {ago}",
+  "sos.title": "SOS: на {name} му треба помош",
+  "sos.titleCrash": "SOS: {name} можеби имал(а) несреќа",
+  "sos.titleFall": "SOS: {name} можеби паднал(а)",
   "time.now": "Сега",
   "time.minutesAgo": {
     "one": "пред {count} мин",

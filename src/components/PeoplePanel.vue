@@ -103,7 +103,7 @@
         <ul class="rows">
           <li v-for="p in people" :key="key(p)">
             <button class="row" type="button" @click="$emit('select', key(p))">
-              <span class="tk-marker" :class="{ 'tk-marker--driving': status(p).kind === 'driving' }">
+              <span class="tk-marker" :class="{ 'tk-marker--driving': status(p).kind === 'driving', 'tk-marker--sos': p.sos }">
                 {{ initials(p) }}
                 <span v-if="status(p).kind === 'driving'" class="tk-marker__badge" v-html="CAR" />
               </span>
@@ -127,7 +127,7 @@
           {{ t("people.title") }}
         </button>
         <div class="person">
-          <span class="tk-marker tk-marker--selected">{{ initials(selected) }}</span>
+          <span class="tk-marker" :class="selected.sos ? 'tk-marker--sos' : 'tk-marker--selected'">{{ initials(selected) }}</span>
           <div>
             <h1 class="title">{{ displayName(selected) }}</h1>
             <p class="status" :class="statusClass(selected)">{{ status(selected).text }}</p>
@@ -197,7 +197,7 @@ const open = ref(false);
 const panel = ref(null);
 const selected = computed(() => props.people.find((p) => key(p) === props.selectedKey) || null);
 const status = (p) => statusLine(p);
-const statusClass = (p) => ({ moving: status(p).kind === "driving", warn: status(p).stale });
+const statusClass = (p) => ({ moving: status(p).kind === "driving", warn: status(p).stale, sos: p.sos });
 
 const isToday = computed(() => props.day.toDateString() === new Date().toDateString());
 // label: message key
@@ -624,6 +624,10 @@ onBeforeUnmount(() => {
 }
 .warn {
   color: var(--warn);
+}
+.status.sos {
+  color: var(--alert);
+  font-weight: 700;
 }
 .meta {
   display: flex;

@@ -86,6 +86,9 @@
   "status.stopped": "Stojí",
   "status.at": "V místě {place}",
   "status.lastSeen": "Naposledy viděn(a) {ago}",
+  "sos.title": "SOS: {name} potřebuje pomoc",
+  "sos.titleCrash": "SOS: {name} možná měl(a) nehodu",
+  "sos.titleFall": "SOS: {name} možná upadl(a)",
 
   "time.now": "Teď",
   "time.minutesAgo": {
