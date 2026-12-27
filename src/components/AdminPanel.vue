@@ -196,6 +196,21 @@
           <p v-if="testSent != null" class="done" role="status">{{ t("admin.testSos.sent", { count: testSent }) }}</p>
         </div>
       </div>
+      <div v-if="receipts?.people?.length" class="receipts">
+        <p class="done" role="status" aria-live="polite">
+          {{ t("admin.testSos.confirmed", { count: receipts.people.filter((p) => p.devices.length).length, total: receipts.people.length }) }}
+          · {{ ago(receipts.sentAt) }}
+        </p>
+        <ul class="rows">
+          <li v-for="p in receipts.people" :key="p.username" class="receipt">
+            <span class="receipt__mark" :class="{ ok: p.devices.length }" aria-hidden="true">{{ p.devices.length ? "✓" : "–" }}</span>
+            <span class="receipt__text">
+              <span class="name">{{ p.name || p.username }}</span>
+              <span class="meta">{{ p.devices.length ? t("admin.testSos.received", { devices: p.devices.map((d) => d.device).join(", ") }) : t("admin.testSos.waiting") }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <InviteDialog
@@ -208,7 +223,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, onUnmounted, reactive, ref } from "vue";
 import InviteDialog from "@/components/InviteDialog.vue";
 import {
   SignedOut,
@@ -219,6 +234,7 @@ import {
   deleteGroup,
   deleteUser,
   getGroups,
+  getTestSos,
   getUsers,
   removeMember,
   resetTwoStep,
@@ -251,6 +267,24 @@ const person = reactive({ name: "", username: "", password: "" });
 const groupName = ref("");
 const testTo = ref(null); // group id, or null for everyone
 const testSent = ref(null); // recipients of the last test that went out
+const receipts = ref(null); // the last test and which phones confirmed it
+let receiptTimer = null;
+
+async function loadReceipts() {
+  try {
+    receipts.value = await getTestSos();
+  } catch {
+    // receipts are extra: the test itself went out
+  }
+}
+// Phones confirm within seconds while awake, later after Doze or a reconnect: watch for 2 minutes.
+function watchReceipts() {
+  clearInterval(receiptTimer);
+  const until = Date.now() + 2 * 60_000;
+  loadReceipts();
+  receiptTimer = setInterval(() => (Date.now() > until ? clearInterval(receiptTimer) : loadReceipts()), 3000);
+}
+onUnmounted(() => clearInterval(receiptTimer));
 let usernameEdited = false; // stop suggesting once they type their own
 
 // Move focus into a form or confirmation as it replaces the button that opened it
@@ -333,6 +367,7 @@ async function sendTest() {
     const { recipients } = await sendTestSos(testTo.value);
     close();
     testSent.value = recipients;
+    watchReceipts();
   } catch (e) {
     fail(e, "testsos");
   } finally {
@@ -345,7 +380,10 @@ async function leave() {
   window.location.reload();
 }
 
-onMounted(load);
+onMounted(() => {
+  load();
+  loadReceipts();
+});
 </script>
 
 <style scoped>
@@ -494,6 +532,27 @@ select {
 .problem {
   margin: var(--space-2) 0 0;
   font: 500 15px/20px var(--font-sans);
+}
+.receipts {
+  margin-top: var(--space-3);
+}
+.receipt {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.receipt__mark {
+  width: 24px;
+  text-align: center;
+  font: 700 18px/24px var(--font-sans);
+  color: var(--ink-muted);
+}
+.receipt__mark.ok {
+  color: var(--ink);
+}
+.receipt__text {
+  display: flex;
+  flex-direction: column;
 }
 .done {
   margin: 0;

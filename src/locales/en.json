@@ -234,7 +234,7 @@
   "admin.deleteGroupConfirm": "Delete {group}? Its members keep their accounts but stop sharing through this group.",
   "admin.newGroup": "New group",
   "admin.testSos.title": "Test SOS",
-  "admin.testSos.hint": "Check that SOS alerts reach phones. The alert is marked TEST and says nobody needs help. The ntfy app gets it right away; the Trailkeep app shows it if the phone sends its location in the next 2 minutes.",
+  "admin.testSos.hint": "Check that SOS alerts reach phones. The alert is marked TEST, says nobody needs help, and sounds for 5 seconds. Phones that got it confirm below: that shows the phone received it, not that someone saw it.",
   "admin.testSos.to": "Send to",
   "admin.testSos.everyone": "Everyone",
   "admin.testSos.send": "Send test SOS",
@@ -243,5 +243,11 @@
   "admin.testSos.sent": {
     "one": "Sent to {count} person",
     "other": "Sent to {count} people"
-  }
+  },
+  "admin.testSos.confirmed": {
+    "one": "{count} of {total} person's phones confirmed",
+    "other": "{count} of {total} people's phones confirmed"
+  },
+  "admin.testSos.received": "Received on {devices}",
+  "admin.testSos.waiting": "No phone has confirmed yet"
 }

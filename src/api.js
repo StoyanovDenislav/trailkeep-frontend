@@ -132,3 +132,5 @@ export const removeMember = (id, username) => send("DELETE", `/api/admin/groups/
 export const createGroupInvite = (id) => send("POST", `/api/admin/groups/${enc(id)}/invites`);
 /** Alert marked TEST to everyone (groupId null) or one group's members. { recipients } */
 export const sendTestSos = (groupId) => send("POST", "/api/admin/test-sos", { groupId });
+// The last test and which phones confirmed it: { sentAt | null, people: [{ username, name, devices: [{ device, at }] }] }
+export const getTestSos = () => getJson("/api/admin/test-sos");
