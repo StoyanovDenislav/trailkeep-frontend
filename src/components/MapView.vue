@@ -26,6 +26,7 @@ import "leaflet/dist/leaflet.css";
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { activityStatus, displayName, escapeHtml, initials, personKey } from "@/status.js";
 import { locale, t } from "@/i18n.js";
+import { glide, predict } from "@/predict.js";
 
 const props = defineProps({
   people: { type: Array, required: true },
@@ -45,6 +46,7 @@ let markers = new Map();
 let trailLayer;
 let fittedOnce = false;
 let zoomControl;
+let glideTimer;
 
 const CAR =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.5-5h13l2.5 5v4z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
@@ -68,7 +70,7 @@ function syncMarkers() {
     seen.add(key);
     const icon = L.divIcon({ className: "tk-map-icon", html: markerHtml(loc), iconSize: [40, 40], iconAnchor: [20, 20] });
     if (markers.has(key)) {
-      markers.get(key).setLatLng([loc.lat, loc.lon]).setIcon(icon);
+      markers.get(key).setIcon(icon); // stays where it's drawn; glideMarkers carries it to the new fix
     } else {
       const m = L.marker([loc.lat, loc.lon], { icon, keyboard: true, title: displayName(loc) });
       m.on("click", () => emit("select", key));
@@ -78,6 +80,19 @@ function syncMarkers() {
     markers.get(key).setZIndexOffset(loc.sos ? 2000 : key === props.selectedKey ? 1000 : 0); // SOS is never hidden under others
   }
   for (const [key, m] of markers) if (!seen.has(key)) (m.remove(), markers.delete(key));
+}
+
+// 4 steps a second, each marker a bit closer to its predicted spot (see predict.js)
+function glideMarkers() {
+  const now = Date.now() / 1000;
+  for (const loc of props.people) {
+    const m = markers.get(personKey(loc));
+    if (!m) continue;
+    const from = m.getLatLng();
+    const to = predict(loc, now);
+    if (Math.abs(to[0] - from.lat) + Math.abs(to[1] - from.lng) < 1e-7) continue; // there already
+    m.setLatLng(reduceMotion() ? to : glide([from.lat, from.lng], to));
+  }
 }
 
 // Leaflet's zoom buttons, with titles in the current language (re-added when it changes)
@@ -196,8 +211,9 @@ onMounted(() => {
   map.on("click", () => emit("map-click"));
   syncMarkers();
   updatePointers();
+  glideTimer = setInterval(glideMarkers, 250);
 });
-onBeforeUnmount(() => map?.remove());
+onBeforeUnmount(() => (clearInterval(glideTimer), map?.remove()));
 
 watch(
   () => props.people,
